@@ -72,6 +72,7 @@ Máquinas 台|いちだい にだい さんだい よんだい ごだい ろく�
 Horas 時|いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ じゅういちじ じゅうにじ
 Día del mes 日|ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか じゅういちにち じゅうににち じゅうさんにち じゅうよっか じゅうごにち じゅうろくにち じゅうしちにち じゅうはちにち じゅうくにち はつか にじゅういちにち にじゅうににち にじゅうさんにち にじゅうよっか にじゅうごにち にじゅうろくにち にじゅうしちにち にじゅうはちにち にじゅうくにち さんじゅうにち さんじゅういちにち`.split('\n').map(line=>line.split('|'))
 const drills=[
+ ['mix','Práctica mixta','Combina actividades con corrección inmediata','練'],['order','Ordenar frases','Construye la frase por bloques','組'],['contrast','Elige la forma','Distingue opciones parecidas','選'],['read','Comprensión lectora','Lee una historia y busca pistas','読'],
  ['kanji','Kanji','Lectura y escritura','漢'],['vocab','Vocabulario','Japonés ↔ español','あ'],['gap','Completar frases','Gramática en contexto','文'],['verb','Conjugaciones','Siete formas verbales','動'],['translation','Traducción','Frases en ambas direcciones','訳'],['audio','Dictado','Escucha y escribe','音'],['talk','Conversación','Responde en contexto','話'],['part','Partículas','は, が, を, で y más','助'],['count','Contadores','Fechas, horas y objetos','数'],['exam','Simulacro','Prueba mixta con tiempo','試']]
 const typeName=m=>drills.find(d=>d[0]===m)?.[1]||'Mis errores'
 // El mismo sonido puede tener significados distintos según la escena.
@@ -107,18 +108,23 @@ function wordCard(w,isK,rev){
  prompt:rev?isK?'Indica la lectura y el kanji':'Escribe la palabra en hiragana':isK?'¿Cómo se lee el carácter indicado?':'¿Qué significa en español?',
  detail:[w.k,w.h,es].filter(Boolean).join('  ·  '),audio:primary(w.h),jp:rev||isK,compound:w.compound}
 }
-const sentences=lessons.flatMap(l=>l.examples.map((e,i)=>({...e,unit:l.unit,id:l.unit+'-'+i})))
+const newPhrases=practiceUnits.flatMap(u=>u.phrases)
+const sentences=lessons.flatMap(l=>l.examples.map((e,i)=>({...e,unit:l.unit,id:l.unit+'-'+i,tip:e.tip||exampleRules[l.unit-1][i===4?3:i]}))).concat(newPhrases)
 function phraseCard(e,m,rev=false){
  const gap=e.jp.match(/\[(.+?)\]/)[1],blank=e.jp.replace(/\[.+?\]/,' ＿＿ '),es=m==='translation'&&!rev
- const a=['gap','part'].includes(m)?gap:e.jp
- return {m,unit:e.unit,key:m+e.id+Number(rev),rev,
- q:m==='audio'?'':m==='translation'?(rev?e.es:e.jp):m==='talk'?e.ask:blank,
- prompt:{gap:'Completa el hueco',part:'Elige la partícula',audio:'Escribe la frase que escuchas',translation:rev?'Traduce al japonés':'Traduce al español',talk:'Responde en japonés'}[m],
- hint:['gap','part','talk'].includes(m)?e.es:'',audio:plain(e.jp),answer:[es?e.es:[...new Set([plain(a),kana(a)])].join('/')],
- detail:plain(e.jp)+' · '+e.es,tip:e.tip||lessons[e.unit-1].explain,jp:!es,review:['translation','talk'].includes(m)}
+ const a=['gap','part','contrast'].includes(m)?gap:e.jp
+ return {m,unit:e.unit,key:m+e.id+Number(rev),rev,source:e.id,focus:plain(gap),alternatives:e.alternatives,
+ q:m==='audio'?'':m==='order'?e.es:m==='translation'?(rev?e.es:e.jp):m==='talk'?e.ask:blank,
+ prompt:{gap:'Completa el hueco',part:'Elige la partícula',audio:'Escribe la frase que escuchas',translation:rev?'Traduce al japonés':'Traduce al español',talk:'Responde en japonés',contrast:'¿Qué forma encaja aquí?',order:'Ordena los bloques en japonés'}[m],
+ hint:['gap','part','talk','contrast'].includes(m)?e.es:'',audio:plain(e.jp),answer:[es?e.es:[...new Set([plain(a),kana(a)])].join('/')],
+ pieces:m==='order'?e.pieces.map(bare):null,options:m==='contrast'?[gap,...e.alternatives.map(x=>x[0])]:null,
+ detail:plain(e.jp)+' · '+e.es,tip:e.tip,jp:!es,writing:es?'':a,review:['translation','talk','order'].includes(m)}
 }
 const particles=['は','が','に','で','を','と','の','も','まで','から','より','へ']
 const pool={
+ read:practiceUnits.flatMap(u=>u.reading.map(c=>({...c,audio:plain(c.passage)}))),
+ contrast:newPhrases.filter(e=>e.alternatives.length).map(e=>phraseCard(e,'contrast')),
+ order:newPhrases.map(e=>phraseCard(e,'order')),
  kanji:kanji.flatMap(w=>[false,true].map(r=>wordCard(w,true,r))),
  vocab:vocab.flatMap(w=>[false,true].map(r=>wordCard(w,false,r))),
  gap:sentences.map(e=>phraseCard(e,'gap')),
@@ -130,12 +136,20 @@ const pool={
  count:counting.flatMap(([label,seq],i)=>seq.split(' ').map((h,j)=>({m:'count',unit:i+1,key:'count'+i+'-'+j,q:(j+1)+label.split(' ').at(-1),prompt:label+' · Escribe la lectura',answer:[h],jp:true,audio:primary(h),detail:label+' · '+(j+1)+' → '+h})))
 }
 const byID=new Map(Object.values(pool).flat().map(x=>[x.key,x]))
+// Admite combinar los kanji del modelo con sus lecturas en una misma respuesta.
+function withReadings(text,model){
+ let s=norm(text).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+ for(const [_,k,h] of model.matchAll(/([一-龠々]+)\(([^)]+)\)/g))s=s.replaceAll(k,h)
+ return s
+}
 function grade(card,inputs){
  const matches=card.answer.map((a,i)=>a.split('/').some(v=>norm(v)===norm(inputs[i]||'')))
  if(matches.every(Boolean))return 1
+ if(card.writing&&inputs[0]&&withReadings(inputs[0],card.writing)===norm(kana(card.writing)))return 1
  return matches.some(Boolean)||card.syn?.some(s=>norm(s)===norm(inputs[0]||''))?0.5:0
 }
 function choices(card,subset){
+ if(card.options)return shuffle(card.options)
  const format=x=>x.answer.map(primary).join(' · ')
  const answers=[format(card)],used=new Set(card.answer[0].split('/'))
  const add=x=>{if(answers.length<6&&!answers.includes(x))answers.push(x)}

@@ -12,6 +12,9 @@ El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji
 
 ## Práctica
 
+- [Práctica mixta](https://nihongo-studio.konraddajski.workers.dev/#mix) alterna hasta nueve tipos de actividad. En cada tema hay seis frases para ordenar, dos contrastes gramaticales y una lectura con dos preguntas. Las frases nuevas también sirven para dictados, huecos, traducciones y diálogos.
+- Al fallar, compara tu respuesta con el modelo y lee la explicación. «Otro ejemplo del tema» permite probar otra construcción sin cambiar la nota cuando quedan ejemplos disponibles. En el simulacro las soluciones aparecen al final.
+- Al escribir frases puedes combinar los kanji del modelo con sus lecturas. La corrección funciona en el dispositivo mediante reglas y ejemplos. En la práctica de traducción, conversación y ordenación puedes aceptar una alternativa que consideres válida.
 - Lectura y escritura de kanji. Selecciona «Sin números» para repasar 100 individuales. La opción de dibujo usa el orden y la forma de los trazos y ofrece seis candidatos. El procesamiento se realiza en el dispositivo.
 - Vocabulario bidireccional, conjugación, contadores, dictados mediante la voz japonesa del sistema, frases, partículas, diálogos y simulacros con tiempo.
 - La corrección usa variantes registradas. En traducción libre se puede validar una alternativa. Los sinónimos de vocabulario registrados dan medio punto.

@@ -3,7 +3,7 @@ const {getWorker,DB}=require('./local.cjs')
 const {worker,studio}=getWorker()
 const script=studio.split('<script>')[1].split('</script>')[0]
 new Function(script)
-const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs}')()
+const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards}')()
 assert.equal(lessons.length,25)
 assert.equal(guides.length,lessons.length)
 assert.equal(new Set(guides.map(g=>g.question)).size,25)
@@ -21,7 +21,14 @@ for(const l of lessons){
  assert.ok(g.questions.every(q=>q.startsWith('¿')&&q.endsWith('?')))
  assert.equal(l.examples.length,5)
  assert.ok(pool.part.some(x=>x.unit===l.unit))
- assert.equal(pool.talk.filter(x=>x.unit===l.unit).length,2)
+ for(const [mode,count] of Object.entries({gap:11,audio:11,translation:22,talk:4,read:2,contrast:2,order:6})){
+  assert.equal(pool[mode].filter(x=>x.unit===l.unit).length,count,l.title+' '+mode)
+ }
+ const subset=mixedCards.filter(x=>x.unit===l.unit),seq=balancedDeck(subset)
+ assert.equal(new Set(seq).size,subset.length)
+ assert.equal(seq.length,subset.length)
+ const first=seq.slice(0,8).filter(c=>c.source)
+ assert.equal(new Set(first.map(c=>c.source)).size,first.length)
  assert.ok(l.title&&l.explain&&l.pattern&&l.note&&l.examples[2].ask)
  assert.ok(vocab.filter(x=>x.unit===l.unit).length>=6)
 }
@@ -30,6 +37,21 @@ assert.equal(caracteres.filter(x=>x.unit!==2).length,100)
 assert.equal(byID.size,Object.values(pool).flat().length)
 for(const v of vocab)assert.ok(v.es&&/^[ぁ-ん]+$/.test(v.h))
 for(const x of byID.values()){
+ const rule=answerRule(x)
+ assert.ok(rule&&!rule.includes('undefined'),x.key)
+ for(const ans of [[],['prueba']])assert.ok(diagnose({c:x,ans,mark:0}),x.key)
+ if(x.options){
+  const opts=choices(x,[]).map(plain)
+  assert.equal(new Set(opts).size,3)
+  assert.equal(opts.filter(v=>grade(x,[v])===1).length,1,x.key)
+  if(x.m==='contrast')for(const [v,reason] of x.alternatives){
+   assert.ok(reason&&diagnose({c:x,ans:[plain(v)],mark:0})===reason,x.key)
+  }
+ }
+ if(x.pieces){
+  assert.ok(x.pieces.length>=3&&x.pieces.every(Boolean))
+  assert.equal(grade(x,[x.pieces.map(plain).join(' ')]),1,x.key)
+ }
  assert.equal(grade(x,x.answer.map(v=>v.split('/')[0])),1,x.key)
  assert.equal(grade(x,[]),0,x.key)
  if(['kanji','vocab','count','part','verb'].includes(x.m)){
@@ -39,6 +61,13 @@ for(const x of byID.values()){
  }
 }
 assert.equal(grade(pool.vocab.find(x=>x.q==='せんせい'),['docente']),.5)
+assert.deepEqual(compareAnswer('まって','まて').expected,['ま','っ','て'])
+assert.equal(grade(byID.get('audio1-00'),['私はがくせいです']),1)
+assert.equal(grade(byID.get('audio1-00'),['私はがくせです']),0)
+assert.match(diagnose({c:byID.get('gap14-extra00'),ans:['まて'],mark:0}),/っ pequeña/)
+assert.match(diagnose({c:byID.get('gap1-00'),ans:['わ'],mark:0}),/sonido/)
+assert.match(diagnose({c:pool.verb.find(x=>x.q==='かきます'&&x.form===1),ans:['かいた'],mark:0}),/Forma た/)
+assert.match(diagnose({c:pool.kanji.find(x=>x.rev),ans:['やま','川'],mark:.5}),/acertado la lectura/)
 assert.equal(schedule(null,1,0).due,86400000)
 assert.equal(schedule({step:5},0,0).due,600000)
 assert.equal(romaji('gakkou'),'がっこう')
