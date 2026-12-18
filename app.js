@@ -7,15 +7,16 @@ const lessonPic=(unit,i,style='')=>dibujos.scene(dibujos.guidesArt[unit-1][i],un
 const cardPic=(c,style='')=>dibujos.scene(dibujos.of(c),c.unit,c.desc||'',style)
 function exercisePic(c,exam){
  if(exam)return ''
- if(c.m==='visual')return cardPic(c,'picturePrompt')
+ if(c.m==='visual'||c.m==='pizarra')return cardPic(c,'picturePrompt')
  const optional=['vocab','audio','listen','kanji','verb','count','read'].includes(c.m)
  const pic=cardPic(c,'exercisePic')
  return optional?'<details class="pictureHint"><summary>Ver pista visual</summary>'+pic+'</details>':pic
 }
+const clips=/*CLIPS*/
 function comparePictures(unit){
  const cards=pool.visual.filter(c=>c.unit===unit)
  const panel=(c,i)=>'<div class="comparePic" data-panel="'+i+'" '+(i?'hidden':'')+'>'+cardPic(c)+
-  '<div class="split"><b lang="ja">'+ruby(c.options[i])+'</b>'+sound(c.audio)+'</div><p>'+escapeHTML(c.desc)+'</p></div>'
+  '<div class="split"><b lang="ja">'+ruby(c.options[i%3])+'</b>'+sound(c.audio)+'</div><p>'+escapeHTML(c.desc)+'</p></div>'
  return '<section class="card comparePics"><h2>Mira qué cambia</h2><div class="row">'+cards.map((c,i)=>
   '<button class="chip" data-picture="'+i+'" aria-pressed="'+(i===0)+'">Escena '+(i+1)+'</button>').join('')+
   '</div><div aria-live="polite">'+cards.map(panel).join('')+'</div></section>'
@@ -23,6 +24,7 @@ function comparePictures(unit){
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const ruby=s=>bare(s).replace(/([一-龠々]+)\(([^)]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>')
 const paths={
+ star:'M12 2l3 6.5 7 .9-5 5 .9 7-5.9-3.5L6 21.4l1-7-5-5 7-.9Z',
  palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6.5 17 3 12 3ZM7 12h.2M10 8h.2M15 8h.2',
  home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',book:'M12 6Q6 3 2 5v15q4-2 10 1 6-3 10-1V5q-5-2-10 1v15',
  cards:'M5 18l-3-1L6 3l12 3m-9 3h12v13H9zM12 13h6m-6 4h3',pen:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
@@ -34,13 +36,13 @@ const paths={
  check:'M4 12l5 5L20 6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2'
 }
 const icon=n=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
-const navigation=[['inicio','Inicio','home'],['curso','Temario','book'],['practica','Práctica','pen'],['profesor','Profesor','target'],['kanji','Kanji','cards'],['escritura','Escritura','pen'],['exam','Simulacro','exam'],['errores','Mis errores','error'],['progreso','Progreso','chart'],['ayuda','Ayuda','help']]
+const navigation=[['inicio','Inicio','home'],['curso','Temario','book'],['practica','Práctica','pen'],['cero','Desde cero','star'],['profesor','Profesor','target'],['kanji','Kanji','cards'],['escritura','Escritura','pen'],['exam','Simulacro','exam'],['errores','Mis errores','error'],['progreso','Progreso','chart'],['ayuda','Ayuda','help']]
 const action=(text,target,style='action')=>'<a class="'+style+'" href="#'+target+'">'+text+icon('arrow')+'</a>'
 const page=(tag,title,sub)=>'<div class="page"><span class="micro">'+tag+'</span><h1>'+title+'</h1><p>'+sub+'</p></div>'
 const section=(title,extra='')=>'<div class="section split"><h2>'+title+'</h2>'+extra+'</div>'
 const track=p=>'<div class="track"><i style="width:'+Math.min(100,p)+'%"></i></div>'
 const days=()=>{const d=new Date();return [d.getFullYear(),num(d.getMonth()+1),num(d.getDate())].join('-')}
-let P={last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
+let P={zero:{},zeroWrong:{},seals:{},last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
 let localOnly=location.protocol==='file:',notice,timer,S,saving=false,dirty=false,blocked=false
 try{Object.assign(P,JSON.parse(user?user.progress:localStorage.getItem('nihongo_guest_v2')||'{}'))}catch{blocked=true}
 function toast(msg){$('toast').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',4000)}
@@ -125,6 +127,18 @@ function tiles(modes=drills,suffix=''){
  return '<div class="grid tiles">'+modes.map(([m,title,sub,sym],i)=>'<a class="card tile" href="#'+m+suffix+'"><span lang="ja" class="badge c'+i%6+'">'+sym+'</span><span>'+title+'<small>'+sub+'</small></span>'+icon('chev')+'</a>').join('')+'</div>'
 }
 
+const questItems=unit=>[...pool.visual,...pool.pizarra].filter(c=>c.unit===unit)
+const questCount=unit=>questItems(unit).filter(c=>P.seals[c.key]).length
+function questLink(unit){
+ const n=questCount(unit),all=Object.keys(P.seals).length
+ const target=n===12?(lessons.find(l=>l.unit>unit&&questCount(l.unit)<12)||lessons.find(l=>questCount(l.unit)<12))?.unit:unit
+ return '<div class="card zlink quest">'+zeroPic({pic:n===12?'trophy':'stamp'},unit)+'<div><strong>'+(n===12?'¡Tema '+unit+' completado!':'Reto ilustrado · Tema '+unit)+'</strong><p>'+n+' / 12 sellos · '+all+' de 300 en el curso</p>'+track(n*100/12)+'</div>'+action(target&&target!==unit?'Ir al reto '+target:n===12?'Jugar otra vez':n?'Seguir el reto':'Ganar sellos','reto/'+(target||unit))+'</div>'
+}
+function playQuest(unit){
+ const items=questItems(unit),missing=items.filter(c=>!P.seals[c.key])
+ const deck=missing.length?missing:shuffle(items)
+ begin(deck.slice(0,4),{m:'reto',quest:unit,items,rom:true})
+}
 function teacherBanner(){
  const due=readyCards(P,Date.now()).length
  const left=Math.max(0,P.goal-(P.dates[days()]||0))
@@ -207,26 +221,70 @@ function listeningPrompt(c){
  return '<div class="listening"><span class="micro">'+c.title+'</span><div class="row wrap"><button class="action" id="playTalk">'+icon('audio')+' Escuchar</button><button id="slowTalk">Lento</button><button class="ghost" id="stopTalk">Parar</button></div><small id="playNotice" role="status">Puedes escuchar tantas veces como quieras.</small><h2>'+c.q+'</h2>'+transcript(c)+'</div>'
 }
 let speechId=0
-function stopSpeech(){speechId++;window.speechSynthesis?.cancel()}
+let player
+function stopSpeech(){
+ speechId++;window.speechSynthesis?.cancel()
+ if(player){player.onended=player.onerror=null;player.pause()}
+}
+function pronounce(text,rate,id,end,fail,index=0){
+ const file=clips[text]
+ const voices=window.speechSynthesis?.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')).sort((a,b)=>Number(b.localService)-Number(a.localService))||[]
+ function recorded(){
+  if(id!==speechId)return
+  if(!file||!window.Audio)return fail()
+  player??=new Audio()
+  player.src='voz/'+file+'.mp3'
+  player.playbackRate=Math.max(.6,rate/.86)
+  player.onended=()=>{if(id===speechId)end()}
+  player.onerror=()=>{if(id===speechId)fail()}
+  player.play().catch(e=>{if(id===speechId&&e.name!=='AbortError')fail()})
+ }
+ if((!voices.length||location.hash.startsWith('#cero')||navigator.maxTouchPoints>0)&&file)return recorded()
+ if(!voices.length||!window.SpeechSynthesisUtterance)return fail()
+ const u=new SpeechSynthesisUtterance(text)
+ u.lang='ja-JP';u.rate=rate;u.voice=voices[index%Math.min(2,voices.length)]
+ if(index%2&&voices.length===1)u.pitch=1.14
+ u.onerror=e=>{if(id===speechId&&!['canceled','interrupted'].includes(e.error))recorded()}
+ u.onend=()=>{if(id===speechId)end()}
+ speechSynthesis.speak(u)
+}
 function playTalk(c,rate){
  stopSpeech()
  const note=$('playNotice'),id=speechId
- const fail=()=>{if(speechId===id)note.textContent='Audio no disponible. Abre la transcripción o activa una voz japonesa en tu dispositivo.'}
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fail()
- const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')).sort((a,b)=>Number(b.localService)-Number(a.localService))
  function play(i){
   if(id!==speechId||!note.isConnected)return
   if(i>=c.dialog.length){note.textContent='Fin del diálogo. Puedes volver a escucharlo.';return}
   note.textContent='Habla '+(i%2?'B':'A')+' · '+(i+1)+' de '+c.dialog.length
-  const utterance=new SpeechSynthesisUtterance(plain(c.dialog[i]))
-  utterance.lang='ja-JP';utterance.rate=rate
-  if(voices.length)utterance.voice=voices[i%Math.min(2,voices.length)]
-  if(voices.length<2)utterance.pitch=i%2?1.14:.92
-  utterance.onerror=fail
-  utterance.onend=()=>setTimeout(()=>play(i+1),220)
-  speechSynthesis.speak(utterance)
+  pronounce(plain(c.dialog[i]),rate,id,()=>setTimeout(()=>play(i+1),220),()=>{note.textContent='No se pudo cargar el audio. Comprueba tu conexión o abre la transcripción.'},i)
  }
  play(0)
+}
+const examLevels=['Mixto','Difícil','Redacción']
+function examPool(level,audio=true){
+ if(!level)return mixedCards
+ const full=[...pool.translation.filter(c=>c.rev),...pool.talk,...(audio?pool.audio:[])]
+ return level===2?full:full.concat(pool.gap,pool.verb,pool.vocab.filter(c=>c.rev))
+}
+function optionCards(title,id,items){
+ return '<div class="pickGroup" role="group" aria-label="'+title+'"><strong>'+title+'</strong><input type="hidden" id="'+id+'" value="0"><div>'+items.map(([name,detail,pic],i)=>'<button type="button" data-pick="'+id+'" value="'+i+'" aria-pressed="'+(i===0)+'">'+zeroPic({pic},i+1)+'<span>'+name+'<small>'+detail+'</small></span></button>').join('')+'</div></div>'
+}
+function kanjiUnit(i,name){
+ const signs=pool.kanji.filter(x=>x.unit===i+1&&!x.rev&&!x.compound).slice(0,3).map(x=>x.q).join(' ')
+ return zeroPic({pic:['fuji','n3','clock','girl','school','turn','cow','big','walk','talk','town'][i]},i+1)+'<span><small>'+num(i+1)+'</small>'+name+'<b lang="ja">'+signs+'</b></span>'+icon('check')
+}
+function kanjiSetup(){
+ return optionCards('Baraja','kind',[['Individuales','山 · montaña','fuji'],['Compuestos','火山 · volcán','fire'],['Ambos','Combina los dos','books']])+
+ optionCards('Orden','order',[['Repaso espaciado','Las vencidas primero','clock'],['Aleatorio','Baraja las fichas','card'],['Solo pendientes','Las que ya tocan','diary']])+
+ optionCards('Dirección','dir',[['Leer','山 → やま','openBook'],['Escribir','Montaña → やま y 山','pen'],['Mezclada','En ambos sentidos','arrow']])+
+ optionCards('Respuesta','method',[['Seis opciones','Elige la correcta','ok'],['Teclado','Escribe tu respuesta','pc'],['Dibujar kanji','Usa el dedo o el ratón','pencil']])+
+ '<small id="drawNote" hidden>Al dibujar se activa la dirección Español → Hiragana y kanji.</small>'
+}
+function examSetup(){
+ return '<div class="card stack">'+optionCards('Dificultad del simulacro','difficulty',[
+  [examLevels[0],'Combina escritura, opciones y ordenar.','board'],
+  [examLevels[1],'Escribe en japonés. Incluye vocabulario, huecos, verbos y frases.','pencil'],
+  [examLevels[2],'Solo frases completas. Traduce, contesta y escribe al dictado.','diary']
+ ])+'<div class="stack" id="examExtras" hidden><label class="row"><input type="checkbox" id="includeAudio" checked> Incluir dictados</label><p>Sin opciones ni fichas para ordenar. La corrección compara tus respuestas con los modelos al final. Puedes desactivar el conversor de rōmaji si usas un teclado japonés.</p></div></div>'
 }
 function detectPrompt(c,exam){
  return '<div class="detect"><div class="row wrap">'+c.fragments.map((piece,i)=>'<button type="button" lang="ja" data-fragment="'+i+'" aria-pressed="false">'+(exam?plain(piece):ruby(piece))+'</button>').join('')+'</div><p>'+c.hint+'</p><small role="status" id="findPrompt">1 · Selecciona la parte que cambiarías.</small></div>'
@@ -270,17 +328,13 @@ function tutorHint(c){
 
 function home(){
  const l=lessons[P.last-1]
- view.innerHTML='<div class="hero">'+art+'<div><span class="micro">日本語　/　Tema '+num(l.unit)+' de 25</span><h1>'+l.title+'</h1><p><span lang="ja">'+l.pattern+'</span> · '+vocab.filter(x=>x.unit===l.unit).length+' palabras</p>'+action(P.seen[l.unit]?'Repasar tema':'Estudiar tema','tema/'+l.unit)+'</div></div>'+stats()+teacherBanner()+(pending().length?section('Para hoy',action('Repasar kanji','repaso','ghost')):'')+section('Práctica rápida',action('Ver todo','practica','ghost'))+tiles(drills.filter(d=>['visual','mix','kanji','vocab','gap','order'].includes(d[0])))+section('Tu curso',action('Los 25 temas','curso','ghost'))+lessonGrid(lessons.slice(Math.min(P.last-1,22),Math.min(P.last+2,25)))
+ view.innerHTML='<div class="hero">'+art+'<div><span class="micro">日本語　/　Tema '+num(l.unit)+' de 25</span><h1>'+l.title+'</h1><p><span lang="ja">'+l.pattern+'</span> · '+vocab.filter(x=>x.unit===l.unit).length+' palabras</p>'+action(P.seen[l.unit]?'Repasar tema':'Estudiar tema','tema/'+l.unit)+'</div></div>'+zeroBanner()+stats()+teacherBanner()+(pending().length?section('Para hoy',action('Repasar kanji','repaso','ghost')):'')+section('Práctica rápida',action('Ver todo','practica','ghost'))+tiles(drills.filter(d=>['visual','mix','kanji','vocab','gap','order'].includes(d[0])))+section('Tu curso',action('Los 25 temas','curso','ghost'))+lessonGrid(lessons.slice(Math.min(P.last-1,22),Math.min(P.last+2,25)))
 }
-function lessonGrid(ls){return '<div class="grid">'+ls.map(l=>'<a class="card lesson" href="#tema/'+l.unit+'">'+lessonPic(l.unit,0,'cover')+'<div class="split"><span class="micro">Tema '+num(l.unit)+'</span>'+(P.seen[l.unit]?'<span class="done">'+icon('check')+' Estudiado</span>':'')+'</div><h3>'+l.title+'</h3><p>'+guides[l.unit-1].goal+'</p><b lang="ja">'+l.pattern+'</b><small>'+vocab.filter(w=>w.unit===l.unit).length+' palabras · '+l.examples.length+' ejemplos</small></a>').join('')+'</div>'}
+function lessonGrid(ls){return '<div class="grid">'+ls.map(l=>'<a class="card lesson" href="#tema/'+l.unit+'">'+lessonPic(l.unit,0,'cover')+'<div class="split"><span class="micro">Tema '+num(l.unit)+'</span>'+(P.seen[l.unit]?'<span class="done">'+icon('check')+' Estudiado</span>':'')+'</div><h3>'+l.title+'</h3><p>'+guides[l.unit-1].goal+'</p><b lang="ja">'+l.pattern+'</b><small>'+vocab.filter(w=>w.unit===l.unit).length+' palabras · '+l.examples.length+' ejemplos · '+questCount(l.unit)+'/12 sellos</small></a>').join('')+'</div>'}
 function sound(text){return '<button type="button" class="ghost" aria-label="Escuchar en japonés" data-say="'+escapeHTML(text)+'">'+icon('audio')+'</button>'}
 function speak(text,rate=.86){
- if(!window.speechSynthesis)return toast('Este navegador no admite lectura en voz alta.')
- const v=new SpeechSynthesisUtterance(text);v.lang='ja-JP';v.rate=rate
- const voice=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('ja'))
- if(voice)v.voice=voice
- v.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))toast('No hay voz japonesa disponible. Instala una voz en japonés para el dictado.')}
- stopSpeech();speechSynthesis.speak(v)
+ stopSpeech()
+ pronounce(text,rate,speechId,()=>{},()=>toast('No se pudo reproducir el audio. Comprueba tu conexión y toca de nuevo.'))
 }
 window.speechSynthesis?.getVoices()
 view.addEventListener('click',e=>{const el=e.target.closest('[data-say]');if(el)speak(el.dataset.say,el.dataset.slow?0.6:.86)})
@@ -291,7 +345,7 @@ const rich=s=>ruby(escapeHTML(s).replace(/\*([^*]+)\*/g,'<strong>$1</strong>'))
 const sections=['Guía','Ejemplos','Vocabulario','Práctica']
 const tabs=['guia','ejemplos','vocabulario','practica']
 function course(){
- view.innerHTML=page('01 — 25','Temario','Busca una estructura o elige el tema que estás viendo en clase.')+
+ view.innerHTML=page('01 — 25','Temario','Busca una estructura o elige el tema que estás viendo en clase.')+questLink(P.last)+
  '<div class="split course-tools"><input type="search" placeholder="Buscar por número, título o gramática" aria-label="Buscar en el temario" id="searchCourse"><label class="row"><input id="unread" type="checkbox"> Solo pendientes</label></div><div id="courseList"></div>'
  function filter(){
   const q=norm($('searchCourse').value).replace(/^tema(?=\d+$)/,'')
@@ -361,6 +415,7 @@ function reader(unit,tab){
  view.innerHTML='<div id="reader"><div class="split booktop"><div class="row">'+link(unit-1,'back')+'<a href="#curso" class="micro">Tema '+num(unit)+' de 25</a>'+link(unit+1,'forward')+'</div>'+furigana()+'</div><h1>'+l.title+'</h1><p class="goal">'+g.goal+'</p>'+
  '<div class="tabs">'+sections.map((s,i)=>'<a href="#'+target(i)+'" '+(i===idx?'aria-current="page"':'')+'>'+icon(['book','cards','audio','pen'][i])+s+([1,2].includes(i)?'<span>'+(i===1?l.examples.length:terms.length)+'</span>':'')+'</a>').join('')+'</div>'+
  (idx===0?guide(l,g):idx===1?examples(l,g):idx===2?glossary(terms,unit):'<h2 class="tools">Practica el tema '+num(unit)+'</h2>'+tiles(activities,'/'+unit))+
+ (idx===0||idx===3?questLink(unit):'')+
  '<div class="split footLesson">'+(idx<3?action('Ver '+sections[idx+1].toLowerCase(),target(idx+1)):'')+'<button id="complete" class="'+(idx<3?'ghost':'action')+'">'+(P.seen[unit]?'Continuar':unit===25?'Marcar tema como estudiado':'Marcar estudiado y continuar')+icon('check')+'</button></div></div>'
  bindFur()
  if(idx===0)bindQuick(g)
@@ -378,7 +433,7 @@ function reader(unit,tab){
 }
 function progress(){
  const total=Object.values(P.stats).reduce((a,v)=>a+v.n,0)
- view.innerHTML=page('Tu actividad','Progreso',total+' respuestas guardadas · '+Object.keys(P.dates).length+(Object.keys(P.dates).length===1?' día de práctica':' días de práctica'))+stats()+section('Objetivo diario')+'<form class="row wrap" id="goal"><input aria-label="Preguntas al día" required type="number" min="1" max="500" value="'+P.goal+'"><span>preguntas al día</span><button>Guardar</button></form>'+section('Aciertos por actividad')+'<div id="chart" class="card">'+(total?Object.entries(P.stats).map(([m,v])=>'<div class="row"><div style="width:60%">'+typeName(m)+track(100*v.sum/v.n)+'</div><small class="end">'+v.sum+' / '+v.n+' · '+Math.round(100*v.sum/v.n)+'%</small></div>').join(''):'Tus resultados aparecerán aquí al practicar.')+'</div>'+section('Últimos simulacros')+P.exam.map(e=>'<div class="vrow">'+escapeHTML(e.day)+(e.block?' · '+groupName(e.block):'')+'<b>'+e.score+' / '+e.n+'</b></div>').join('')+action('Hacer simulacro','exam','ghost')
+ view.innerHTML=page('Tu actividad','Progreso',total+' respuestas guardadas · '+Object.keys(P.dates).length+(Object.keys(P.dates).length===1?' día de práctica':' días de práctica'))+stats()+questLink(P.last)+zeroBanner()+section('Objetivo diario')+'<form class="row wrap" id="goal"><input aria-label="Preguntas al día" required type="number" min="1" max="500" value="'+P.goal+'"><span>preguntas al día</span><button>Guardar</button></form>'+section('Aciertos por actividad')+'<div id="chart" class="card">'+(total?Object.entries(P.stats).map(([m,v])=>'<div class="row"><div style="width:60%">'+typeName(m)+track(100*v.sum/v.n)+'</div><small class="end">'+v.sum+' / '+v.n+' · '+Math.round(100*v.sum/v.n)+'%</small></div>').join(''):'Tus resultados aparecerán aquí al practicar.')+'</div>'+section('Últimos simulacros')+P.exam.map(e=>'<div class="vrow">'+escapeHTML(e.day)+' · '+examLevels[e.difficulty||0]+(e.block?' · '+groupName(e.block):'')+'<b>'+e.score+' / '+e.n+'</b></div>').join('')+action('Hacer simulacro','exam','ghost')
  $('goal').onsubmit=e=>{e.preventDefault();P.goal=Number(e.target.elements[0].value);save();progress()}
 }
 const field=(label,id,opts)=>'<label class="field">'+label+'<select id="'+id+'">'+opts.map((op,i)=>'<option value="'+i+'">'+op+'</option>').join('')+'</select></label>'
@@ -394,9 +449,10 @@ function setup(m,unit){
  view.innerHTML=page('Práctica　/　練習',typeName(m),{
   kanji:'Separa las lecturas de los compuestos. El repaso prioriza las tarjetas vencidas y después las nuevas.',
   vocab:'Rondas libres de vocabulario. Los sinónimos registrados suman medio punto.',
-  audio:'Escucha la frase a velocidad normal o lenta. Usa una voz japonesa del dispositivo.',
+  audio:'Escucha la frase a velocidad normal o lenta. Si el móvil no tiene voz japonesa, se usa el audio de la web.',
   verb:'Elige los temas de origen de los verbos y la forma que quieres practicar.',
-  exam:'Diez tipos de actividad con tiempo. Verás la corrección razonada al terminar.',
+  exam:'Tres dificultades con tiempo. Verás la corrección razonada al terminar.',
+  pizarra:'Lee la escena y completa la frase o coloca sus piezas en orden. Después de cada intento podrás comparar lo que has escrito con el modelo.',
   visual:'Elige la frase japonesa que describe la escena. La chica de rojo es quien habla y las flechas indican la dirección o el orden de las acciones.',
   detect:'Busca el fragmento incorrecto según la traducción. Después, elige cómo corregirlo.',
   listen:'Escucha conversaciones en japonés a velocidad normal o lenta. Puedes consultar el texto si lo necesitas.',
@@ -410,11 +466,10 @@ function setup(m,unit){
   gap:'Completa el hueco en japonés. Después podrás ver la frase entera y su explicación.',
   translation:'Compara tu versión con la traducción propuesta. Puedes aceptar otras soluciones válidas.'
  }[m])+
- '<form class="stack" id="prefs">'+(exam?examBar():'')+'<div class="card stack"><div class="split"><h3>'+(count?'Categorías':isK?'Lecciones de kanji':'Temas del curso')+'</h3><div class="filters"><button class="chip" type="button" id="all">Todos</button>'+(isK?'<button type="button" class="chip" id="no2">Sin números</button>':'')+'<button type="button" class="chip" id="none">Ninguno</button></div></div><div class="'+(count||isK?'filters':'unitgrid')+'">'+names.map((name,i)=>'<button type="button" title="'+name+'" aria-label="'+num(i+1)+' · '+name+'" data-u="'+(i+1)+'" '+(available.has(i+1)?'':'disabled')+'>'+num(i+1)+(isK||count?' · '+name:'')+'</button>').join('')+'</div><small id="range"></small></div><div class="card stack"><div class="row wrap">'+
- (isK?field('Baraja','kind',['Individuales','Compuestos','Ambos'])+field('Orden','order',['Repaso espaciado','Aleatorio','Solo pendientes']):'')+
- (hasDir?field('Dirección','dir',[isK?'Kanji → Hiragana':m==='vocab'?'Hiragana → Español':'Japonés → Español',isK?'Español → Hiragana y kanji':m==='vocab'?'Español → Hiragana':'Español → Japonés','Mezclada']):'')+
+ '<form class="stack '+(isK?'ksetup':'')+'" id="prefs">'+(exam?examSetup()+examBar():'')+'<div class="card stack"><div class="split"><h3>'+(count?'Categorías':isK?'Lecciones de kanji':'Temas del curso')+'</h3><div class="filters"><button class="chip" type="button" id="all">Todos</button>'+(isK?'<button type="button" class="chip" id="no2">Sin números</button>':'')+'<button type="button" class="chip" id="none">Ninguno</button></div></div><div class="'+(isK?'kgrid':count?'filters':'unitgrid')+'">'+names.map((name,i)=>'<button type="button" title="'+name+'" '+(isK?'':'aria-label="'+num(i+1)+' · '+name+'" ')+'data-u="'+(i+1)+'" '+(available.has(i+1)?'':'disabled')+'>'+(isK?kanjiUnit(i,name):num(i+1)+(count?' · '+name:''))+'</button>').join('')+'</div><small id="range"></small></div><div class="card stack">'+(isK?kanjiSetup():'')+'<div class="row wrap">'+
+ (hasDir&&!isK?field('Dirección','dir',[m==='vocab'?'Hiragana → Español':'Japonés → Español',m==='vocab'?'Español → Hiragana':'Español → Japonés','Mezclada']):'')+
  (verb?field('Forma','form',['Todas',...forms]):'')+
- (selectable?field('Respuesta','method',isK?['Seis opciones','Teclado','Dibujar kanji']:['Seis opciones','Escribir']):'')+
+ (selectable&&!isK?field('Respuesta','method',['Seis opciones','Escribir']):'')+
  numberField('Preguntas','size',exam?20:10)+(exam?numberField('Minutos','minutes',15,180):'')+'</div>'+
  '<div class="row wrap">'+furigana()+'<label class="row"><input type="checkbox" id="rom" checked> Rōmaji → hiragana al escribir</label></div>'+
  (isK?'<small>Con kanji individuales escribe solo la lectura del carácter destacado. Por ejemplo, en 食べる corresponde た. También puedes responder con la palabra entera cuando aparece su terminación.</small>':'')+
@@ -422,7 +477,8 @@ function setup(m,unit){
  bindFur()
  const value=id=>Number($(id)?.value||0)
  function list(){
-  return all.filter(x=>picked.has(x.unit)&&(!hasDir||value('dir')===2||Number(x.rev)===value('dir'))&&(!exam||!x.rev)&&
+  const source=exam?examPool(value('difficulty'),$('includeAudio').checked):all
+  return source.filter(x=>picked.has(x.unit)&&(!hasDir||value('dir')===2||Number(x.rev)===value('dir'))&&(!exam||value('difficulty')||!x.rev)&&
    (!verb||!value('form')||x.form===value('form')-1)&&(!isK||(value('kind')===2||Number(!!x.compound)===value('kind'))&&(value('order')!==2||P.cards[x.key]?.due<=Date.now())))
  }
  function update(){
@@ -430,6 +486,12 @@ function setup(m,unit){
    const draw=value('method')===2
    if(draw)$('dir').value='1'
    $('dir').disabled=draw
+   $('drawNote').hidden=!draw
+  }
+  if(exam)$('examExtras').hidden=!value('difficulty')
+  for(const b of view.querySelectorAll('[data-pick]')){
+   b.setAttribute('aria-pressed',String(b.value===$(b.dataset.pick).value))
+   b.disabled=$(b.dataset.pick).disabled
   }
   if(exam)view.querySelectorAll('[data-block]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.block===examGroup(picked))))
   const set=list(),n=Math.max(0,Math.min(set.length,value('size')))
@@ -440,12 +502,15 @@ function setup(m,unit){
   $('begin').disabled=!set.length
   if(isK){
    const entries=[...new Map(set.map(x=>[x.detail,x])).values()]
-   $('preview').innerHTML=section('Explora el mazo')+'<details class="card"><summary>'+entries.length+' fichas · Mostrar lecturas y significados</summary>'+entries.map(x=>'<div class="vrow"><span>'+x.detail+(x.context?'　('+x.context+')':'')+'</span>'+sound(x.context||x.audio)+'</div>').join('')+'</details>'
+   $('preview').innerHTML=section('Explora el mazo')+'<details class="card"><summary>'+entries.length+' fichas · Mostrar lecturas y significados</summary>'+entries.map(x=>'<div class="vrow kpreview">'+cardPic(x,'mini')+'<span>'+x.detail+(x.context?'　('+x.context+')':'')+'</span>'+sound(x.context||x.audio)+'</div>').join('')+'</details>'
   }
  }
  $('prefs').onclick=e=>{
-  const n=+e.target.dataset.u,id=e.target.id
-  if(e.target.dataset.block){const first=+e.target.dataset.block*5-4;picked.clear();for(let i=0;i<5;i++)picked.add(first+i)}
+  const btn=e.target.closest('button')
+  if(!btn)return
+  if(btn.dataset.pick){$(btn.dataset.pick).value=btn.value;update();return}
+  const n=+btn.dataset.u,id=btn.id
+  if(btn.dataset.block){const first=+btn.dataset.block*5-4;picked.clear();for(let i=0;i<5;i++)picked.add(first+i)}
   else if(n){picked.has(n)?picked.delete(n):picked.add(n)}
   else if(['all','none','no2'].includes(id)){picked.clear();if(id!=='none')names.forEach((_,i)=>{if(i!==1||id!=='no2')picked.add(i+1)})}
   else return
@@ -460,8 +525,8 @@ function setup(m,unit){
    random.sort((a,b)=>priority(a)-priority(b))
   }
   const block=exam?examGroup(picked):0
-  const deck=block?blockDeck(random):exam||m==='mix'?balancedDeck(random):random
-  begin(deck.slice(0,value('size')),{m,items,block,draw:value('method')===2,manual:!!value('method'),rom:$('rom').checked,minutes:value('minutes')})
+  const deck=block?blockDeck(random):exam||m==='mix'||m==='pizarra'?balancedDeck(random):random
+  begin(deck.slice(0,value('size')),{m,items,block,difficulty:value('difficulty'),draw:value('method')===2,manual:!!value('method')||!!value('difficulty'),rom:$('rom').checked,minutes:value('minutes')})
  }
 }
 function begin(deck,settings){
@@ -554,12 +619,12 @@ function draw(){
  window.scrollTo(0,0)
  const {deck,pos,settings:o}=S
  S.checked=false
- const c=deck[pos],k=c.m==='kanji',audio=c.m==='audio',order=c.m==='order',multi=!!c.options&&!(c.m==='scene'&&o.manual)||c.m==='part'||(!o.manual&&['kanji','vocab','count','verb'].includes(c.m))
+ const c=deck[pos],k=c.m==='kanji',audio=c.m==='audio',order=!!c.pieces,multi=!!c.options&&!(c.m==='scene'&&o.manual)||c.m==='part'||(!o.manual&&['kanji','vocab','count','verb'].includes(c.m))
  const pair=c.answer.length===2,opts=multi?choices(c,o.items):[]
  const hasKana=!order&&!multi&&c.jp
  const custom=c.m==='detect'?detectPrompt(c,o.minutes):c.m==='scene'?scenePrompt(c):c.m==='listen'?listeningPrompt(c):''
- const title=typeName(c.m)+' · '+(c.m==='count'?counting[c.unit-1][0]:k?'Lección '+c.unit:'Tema '+c.unit)
- view.innerHTML='<div class="session stack"><div class="split"><button class="ghost" id="quit">← Salir</button><small>'+title+'</small>'+(o.minutes?'<b class="num" id="clock"></b>':furigana())+'</div><div class="card quiz"><div class="split"><strong>Pregunta '+(pos+1)+' de '+deck.length+'</strong><small id="score">'+(o.minutes?'Simulacro':score()+(score()===1?' punto':' puntos'))+'</small></div><div id="bar">'+track(100*pos/deck.length)+'</div>'+(o.plan?'<p class="coachCue">'+icon('target')+' '+escapeHTML(o.plan.reasons.get(c.key))+'</p>':'')+'<div class="question"><p>'+c.prompt+'</p>'+exercisePic(c,o.minutes)+(c.m==='visual'?'':custom||(
+ const title=(o.quest?'Reto ilustrado':typeName(c.m))+' · '+(c.m==='count'?counting[c.unit-1][0]:k?'Lección '+c.unit:'Tema '+c.unit)
+ view.innerHTML='<div class="session stack"><div class="split"><button class="ghost" id="quit">← Salir</button><small>'+title+'</small>'+(o.minutes?'<b class="num" id="clock"></b>':furigana())+'</div><div class="card quiz"><div class="split"><strong>Pregunta '+(pos+1)+' de '+deck.length+'</strong><small id="score">'+(o.minutes?examLevels[o.difficulty||0]:score()+(score()===1?' punto':' puntos'))+'</small></div><div id="bar">'+track(100*pos/deck.length)+'</div>'+(o.plan?'<p class="coachCue">'+icon('target')+' '+escapeHTML(o.plan.reasons.get(c.key))+'</p>':'')+'<div class="question"><p>'+c.prompt+'</p>'+exercisePic(c,o.minutes)+(c.m==='visual'?'':custom||(
  (audio?'<div class="row"><button class="action" data-say="'+c.audio+'">'+icon('audio')+' Escuchar</button><button data-say="'+c.audio+'" data-slow="1">Lento</button></div>':
  (c.passage?'<div class="passage" lang="ja">'+(o.minutes?plain(c.passage):ruby(c.passage))+'</div>':'')+'<h2 class="'+(k&&!c.rev||c.m==='count'?'big':'')+'">'+(o.minutes?plain(c.q):ruby(c.q))+'</h2>')+
  (c.hint?'<p>'+c.hint+'</p>':'')+(c.context&&!c.rev?'<small>En '+c.context+' · '+c.detail.split(' · ').at(-1)+'</small>':'')+(pair&&c.context&&/^[一-龠][ぁ-ん]+$/.test(c.context)?'<small>Escribe el kanji que precede a '+c.context.slice(1)+'</small>':'')+(c.m==='talk'?sound(plain(c.q)):c.passage&&!o.minutes?sound(c.audio):'')))+'</div>'+
@@ -635,7 +700,7 @@ function draw(){
   feedback()
   $('feedback').scrollIntoView({block:'nearest'})
  }
- $('quit').onclick=()=>{if(!o.minutes||confirm('¿Salir sin guardar el simulacro?'))route()}
+ $('quit').onclick=()=>{if(o.quest)location.hash='tema/'+o.quest;else if(!o.minutes||confirm('¿Salir sin guardar el simulacro?'))route()}
  $('skip').onclick=()=>submit([])
  view.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const v=opts[+el.dataset.i];submit(c.options?[plain(v)]:v.split(' · '))})
  $('answerForm').onsubmit=e=>{e.preventDefault();if(S.checked)nextQuestion();else if(order){if(!$('next').disabled)submit([readOrder()])}else if(!multi)submit(inputs.map(i=>i.value.trim()))}
@@ -645,6 +710,7 @@ function draw(){
 function record({c,mark},defer=false){
  const stat=P.stats[c.m]??={n:0,sum:0};stat.n++;stat.sum+=mark
  P.dates[days()]=(P.dates[days()]||0)+1
+ if(mark===1&&['visual','pizarra'].includes(c.m))P.seals[c.key]=true
  remember(P,c,mark,Date.now())
  if(!defer)save()
 }
@@ -656,14 +722,14 @@ function finish(expired=false){
  if(o.minutes){
   for(const c of deck.slice(results.length))results.push({c,ans:[],mark:0})
   results.forEach(r=>record(r,true))
-  P.exam.unshift({day:days(),score:score(),n:deck.length,block:o.block||0});P.exam.length=Math.min(20,P.exam.length);save()
+  P.exam.unshift({day:days(),score:score(),n:deck.length,block:o.block||0,difficulty:o.difficulty||0});P.exam.length=Math.min(20,P.exam.length);save()
  }
  const errors=results.filter(r=>r.mark<1)
  const storyEnd=o.story?'<div class="card stack storyEnd"><h2>'+o.story.name+'</h2><div class="row"><b lang="ja">'+ruby(o.story.end)+'</b>'+sound(plain(o.story.end))+'</div><p>'+(errors.length?'Repasa el modelo para completar el objetivo.':o.story.summary)+'</p>'+action('Más situaciones','scene','ghost')+'</div>':''
- view.innerHTML=page(expired?'Tiempo agotado':'Sesión terminada',score()+' / '+deck.length+' puntos',Math.round(100*score()/deck.length)+' % · '+errors.length+' para repasar')+
- '<div class="row wrap">'+(errors.length?'<button class="action" id="retry">Repasar fallos</button>':'')+'<button id="restart">Nueva ronda</button>'+action('Inicio','inicio','ghost')+'</div>'+storyEnd+(o.plan?planOutro():'')+(o.minutes?examReport(results):'')+section('Corrección')+results.map(report).join('')
+ view.innerHTML=page((expired?'Tiempo agotado':'Sesión terminada')+(o.minutes?' · '+examLevels[o.difficulty||0]:''),score()+' / '+deck.length+' puntos',Math.round(100*score()/deck.length)+' % · '+errors.length+' para repasar')+
+ '<div class="row wrap">'+(errors.length?'<button class="action" id="retry">Repasar fallos</button>':'')+(o.quest?action('Volver al tema','tema/'+o.quest,'ghost'):'<button id="restart">Nueva ronda</button>'+action('Inicio','inicio','ghost'))+'</div>'+(o.quest?questLink(o.quest):'')+storyEnd+(o.plan?planOutro():'')+(o.minutes?examReport(results):'')+section('Corrección')+results.map(report).join('')
  if($('retry'))$('retry').onclick=()=>begin(errors.map(r=>r.c),{...o,minutes:0,plan:null,story:null})
- $('restart').onclick=()=>route()
+ if($('restart'))$('restart').onclick=()=>route()
  window.scrollTo(0,0)
 }
 function review(m){
@@ -675,7 +741,7 @@ function review(m){
 function route(){
  clearInterval(timer);stopSpeech();S=null
  const [m,raw,tab]=location.hash.slice(1).split('/'),unit=Number(raw)
- const current=m==='tema'?'curso':m==='repaso'?'kanji':navigation.some(x=>x[0]===m)?m:(pool[m]||m==='mix')?'practica':'inicio'
+ const current=m==='tema'||m==='reto'?'curso':m==='repaso'?'kanji':navigation.some(x=>x[0]===m)?m:(pool[m]||m==='mix')?'practica':'inicio'
  document.documentElement.classList.toggle('hide',!P.furigana)
  $('nav').innerHTML=navigation.map(([k,label,ic],i)=>(k==='profesor'?'<span class="navlabel">Entrenamiento</span>':k==='errores'?'<span class="navlabel">Seguimiento</span>':'')+'<a href="#'+k+'" class="nav '+(k===current?'active':'')+'" '+(k===current?'aria-current="page"':'')+'>'+icon(ic)+label+(k==='errores'&&missed().length?'<b>'+missed().length+'</b>':'')+'</a>').join('')
  $('account').innerHTML=icon('user')+'<span>'+(user?escapeHTML(user.name):localOnly?'Invitado':'Entrar')+'</span>'
@@ -684,7 +750,11 @@ function route(){
  $('nav').children[2].insertAdjacentHTML('afterend','<button id="more" aria-controls="nav" aria-expanded="false">Más '+icon('chev')+'</button>')
  $('nav').classList.remove('expanded')
  $('more').onclick=()=>$('more').setAttribute('aria-expanded',String($('nav').classList.toggle('expanded')))
- if(m==='curso')course()
+ document.documentElement.classList.toggle('starter',m==='cero')
+ document.querySelector('.brand').href=m==='cero'?'#cero':'#inicio'
+ if(m==='cero')zeroRoute(raw,tab)
+ else if(m==='reto'&&Number.isInteger(unit)&&lessons[unit-1])playQuest(unit)
+ else if(m==='curso')course()
  else if(m==='tema'&&Number.isInteger(unit)&&lessons[unit-1])reader(unit,tab)
  else if(m==='practica')view.innerHTML=page('練習','Elige cómo practicar','Configura la cantidad, el tipo de respuesta y los temas de cada sesión.')+tiles()+section('Para repasar')+'<div class="row wrap">'+action('Kanji pendientes','repaso','ghost')+action('Mis errores','errores','ghost')+'</div>'
  else if(m==='profesor')teacher()
@@ -694,11 +764,11 @@ function route(){
  else if(m==='errores'||m==='repaso')review(m)
  else if(m==='ayuda'){
   view.innerHTML=page('Guía','Cómo estudiar','Empieza por un tema, lee los ejemplos y prueba una ronda corta.')+'<div class="stack">'+[
-   ['¿Por dónde empiezo?','En Temario elige una lección. Lee la guía por colores y responde a la prueba rápida, que no afecta a tu puntuación. En Ejemplos puedes ocultar el español y con Furigana puedes ocultar la lectura de los kanji. Abre Práctica dentro del tema para entrenar solo esa lección.'],
+   ['¿Por dónde empiezo?','Si es tu primer día, entra en Desde cero. Juega con letras y dibujos hasta presentarte en japonés. En Temario elige una lección. Lee la guía por colores y responde a la prueba rápida, que no afecta a tu puntuación. En Ejemplos puedes ocultar el español y con Furigana puedes ocultar la lectura de los kanji. Abre Práctica dentro del tema para entrenar solo esa lección.'],
    ['¿Cómo entiendo mis errores?','En las rondas normales verás tu respuesta junto al modelo, la regla y, cuando haya otra frase disponible, un ensayo sin puntos. El símbolo ＿ marca una parte que falta o sobra. En un simulacro, la corrección se reserva para el final. En Mis errores puedes volver a intentar lo que fallaste.'],
-   ['¿Cómo practico con dibujos?','En cada guía puedes comparar tres escenas y escuchar sus frases. En Leer dibujos elige la frase que encaja con la imagen. La chica de rojo es quien habla. Sigue las flechas de izquierda a derecha o en el sentido que indiquen. En los simulacros las pistas visuales solo aparecen en la corrección.'],
+   ['¿Cómo practico con dibujos?','En cada tema puedes ganar 12 sellos en rondas de hasta cuatro preguntas. Cada dibujo o ejercicio resuelto suma una sola vez. En cada guía puedes comparar seis escenas y escuchar sus frases. En Leer dibujos elige la frase que encaja con la imagen. La chica de rojo es quien habla. Sigue las flechas de izquierda a derecha o en el sentido que indiquen. En los simulacros las pistas visuales solo aparecen en la corrección.'],
    ['¿Cómo funciona el profesor?','Tu plan diario se adapta a tus últimas 100 respuestas, los errores pendientes y los repasos que ya tocan. Utiliza reglas locales. Solo se guardan referencias de ejercicios y puntuaciones en el historial reciente. Puedes ajustar la cantidad o dejar los audios para otro momento.'],
-   ['¿Cómo preparo un examen por bloques?','En Simulacro elige una de las cinco franjas de temas. Cada ronda reparte las preguntas entre los cinco temas. Verás el resultado de cada uno al terminar.'],
+   ['¿Cómo preparo un examen por bloques?','Elige Mixto, Difícil o Redacción. Los dos últimos son de escritura y permiten quitar los dictados. En Simulacro elige una de las cinco franjas de temas. Cada ronda reparte las preguntas entre los cinco temas. Verás el resultado de cada uno al terminar.'],
    ['¿Cómo practico situaciones reales?','Busca Conversaciones simuladas en Práctica. Responde en tres turnos eligiendo opciones o escribiendo. En Comprensión auditiva puedes usar la transcripción si falta la voz japonesa.'],
    ['¿Cómo cambio los colores?','Pulsa la paleta de la parte superior, junto al perfil. Elige uno de los cinco estilos, incluido Yoru para estudiar de noche. Se recuerda en este navegador, también en modo invitado.'],
    ['¿Puedo dibujar con el dedo?','En Kanji, elige Dibujar kanji como respuesta. Escribe la lectura y dibuja cada carácter en su cuadrícula. Toca una de las seis sugerencias para insertarla. En Escritura puedes practicar sin puntuación y ver el orden de los trazos.'],
@@ -706,7 +776,7 @@ function route(){
    ['¿Qué cuenta como acierto?','El vocabulario español admite sinónimos de la lista por medio punto. En traducciones puedes aceptar tu propia variante tras consultar el modelo. En los simulacros se puntúan las soluciones registradas.'],
    ['¿Cómo funciona el repaso?','Los dos sentidos de cada tarjeta de kanji se guardan por separado. Tras un error vuelve en 10 minutos. Si aciertas, los intervalos son 1, 3, 7, 14, 30 y 60 días. Usa Pendientes para limitarte a las vencidas.'],
    ['¿Por qué hay once lecciones de kanji?','Los kanji tienen su propia numeración. Pulsa Sin números para excluir la lección 2 y practicar los 100 restantes. En palabras con varias lecturas se evalúa la que aparece en esta ficha.'],
-   ['¿Cómo funciona el audio?','La pronunciación usa la síntesis de voz del navegador, que necesita una voz japonesa disponible. El botón Lento reduce la velocidad. Los dictados admiten la frase en kana o la escritura del modelo.'],
+   ['¿Cómo funciona el audio?','Si el dispositivo no tiene voz japonesa, la web usa archivos de audio propios. En Desde cero y en pantallas táctiles se usan directamente. Voz sintetizada con Open JTalk y HTS Voice Mei, MMDAgent Project Team, Nagoya Institute of Technology (CC BY 3.0). El botón Lento reduce la velocidad. Los dictados admiten la frase en kana o la escritura del modelo.'],
    ['¿Dónde se guardan mis resultados?','Como invitado se guardan en este navegador. Al registrarte en la web se copian a tu cuenta. Iniciar sesión abre el historial de esa cuenta. Evita editar desde dos dispositivos a la vez.']
   ].map(([title,t])=>'<details class="card"><summary><strong>'+title+'</strong></summary><p>'+t+'</p></details>').join('')+'</div>'
  }

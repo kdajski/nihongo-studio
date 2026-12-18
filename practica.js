@@ -72,6 +72,7 @@ Máquinas 台|いちだい にだい さんだい よんだい ごだい ろく�
 Horas 時|いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ じゅういちじ じゅうにじ
 Día del mes 日|ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか じゅういちにち じゅうににち じゅうさんにち じゅうよっか じゅうごにち じゅうろくにち じゅうしちにち じゅうはちにち じゅうくにち はつか にじゅういちにち にじゅうににち にじゅうさんにち にじゅうよっか にじゅうごにち にじゅうろくにち にじゅうしちにち にじゅうはちにち にじゅうくにち さんじゅうにち さんじゅういちにち`.split('\n').map(line=>line.split('|'))
 const drills=[
+ ['pizarra','La pizarra','Completa y ordena con dibujos','板'],
  ['visual','Leer dibujos','Relaciona cada escena con una frase','絵'],
  ['detect','Detective de errores','Localiza y corrige el fallo','探'],['listen','Comprensión auditiva','Escucha un diálogo y responde','耳'],['scene','Conversaciones simuladas','Resuelve una situación real','話'],
  ['mix','Práctica mixta','Combina actividades con corrección inmediata','練'],['order','Ordenar frases','Construye la frase por bloques','組'],['contrast','Elige la forma','Distingue opciones parecidas','選'],['read','Comprensión lectora','Lee una historia y busca pistas','読'],
@@ -102,6 +103,7 @@ const senses={
  '18ひきます':'En una clase de piano','23ひきます':'Una puerta hacia ti',
  '21おもいます':'Al expresar una opinión','25かんがえます':'Al reflexionar sobre un problema'
 }
+const boardCards=classroom()
 function wordCard(w,isK,rev){
  const es=primary(w.es),answer=rev?[w.h,...(isK?[w.k]:[])]:[isK?w.h:es]
  const key=(isK?'k':'v')+w.unit+':'+(w.k||w.h)+':'+Number(rev)
@@ -137,7 +139,8 @@ function detective(e,index){
   tip:why+' '+e.tip,detail:plain(e.jp)+' · '+e.es,audio:plain(e.jp)}
 }
 const pool={
- visual:pictureCards(),
+ visual:pictureCards().concat(boardCards.visual),
+ pizarra:boardCards.pizarra,
  detect:newPhrases.filter(e=>e.alternatives.length).flatMap(e=>[detective(e,0),detective(e,1)]),
  listen:makeListening().flat(),
  scene:scenes.flatMap(x=>x.turns),

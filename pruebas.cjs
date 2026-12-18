@@ -4,6 +4,42 @@ const {worker,studio}=getWorker()
 const script=studio.split('<script>')[1].split('</script>')[0]
 new Function(script)
 const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}')()
+const {zeroLevels,zeroQuestions,zeroStars}=new Function(script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars}')()
+const clips=require('./voz.json'),fs=require('node:fs')
+for(const id of new Set(Object.values(clips))){
+ assert.match(id,/^[a-f0-9]{14}$/)
+ assert.ok(fs.statSync(__dirname+'/voz/'+id+'.mp3').size>500)
+}
+const recorded=text=>assert.ok(clips[text],'Falta audio de '+text)
+assert.equal(zeroLevels.length,48)
+for(const script of [0,1]){
+ const rows=zeroLevels.filter(l=>l.script===script&&l.letters.length)
+ assert.equal(new Set(rows.slice(0,10).flatMap(l=>l.letters.map(v=>v.jp))).size,46)
+ assert.equal(rows.flatMap(l=>l.letters).length,104)
+}
+for(const l of zeroLevels){
+ for(const w of l.words){dibujos.scene(w.pic);recorded(w.jp)}
+ for(const v of l.letters){assert.ok(v.ro);recorded(v.jp)}
+}
+const tasks=zeroLevels.flatMap(zeroQuestions)
+assert.equal(new Set(tasks.map(q=>q.key)).size,tasks.length)
+for(const q of tasks){
+ assert.ok(q.answer)
+ if(q.mode==='build')continue
+ assert.ok(q.options.length>=3&&q.options.includes(q.answer))
+ assert.equal(q.options.length,new Set(q.options).size)
+}
+assert.deepEqual([79,80,89,90,99,100].map(zeroStars),[0,1,1,2,2,3])
+for(const c of byID.values()){
+ if(c.audio)recorded(c.audio)
+ if(c.context)recorded(c.context)
+ for(const line of c.dialog||[])recorded(plain(line))
+}
+for(const l of lessons)for(const e of l.examples){
+ recorded(plain(e.jp))
+ if(e.ask)recorded(plain(e.ask))
+}
+console.log(zeroLevels.length,'niveles,',tasks.length,'preguntas iniciales y',Object.keys(clips).length,'textos con voz')
 assert.equal(lessons.length,25)
 assert.equal(guides.length,lessons.length)
 assert.equal(new Set(guides.map(g=>g.question)).size,25)
@@ -39,18 +75,21 @@ for(const l of lessons){
 assert.equal(caracteres.length,110)
 assert.equal(caracteres.filter(x=>x.unit!==2).length,100)
 assert.equal(byID.size,Object.values(pool).flat().length)
-assert.equal(pool.visual.length,75)
+assert.equal(pool.visual.length,150)
+assert.equal(pool.pizarra.length,150)
 assert.equal(dibujos.signs.length,kanji.length)
 const illustrations=new Set([...byID.values()].map(dibujos.of))
 for(const l of lessons){
  const group=pool.visual.filter(x=>x.unit===l.unit)
- assert.equal(new Set(group.map(x=>x.pic)).size,3)
+ assert.equal(new Set(group.map(x=>x.pic)).size,6)
+ assert.equal(pool.pizarra.filter(x=>x.unit===l.unit&&x.pieces).length,3)
+ assert.equal(pool.pizarra.filter(x=>x.unit===l.unit&&x.options).length,3)
  assert.equal(dibujos.guidesArt[l.unit-1].length,7)
  assert.equal(dibujos.phrases[l.unit-1].length,11)
  for(const code of dibujos.guidesArt[l.unit-1])illustrations.add(code)
  for(const [i,c] of group.entries()){
   assert.ok(c.desc&&c.tip&&c.meanings.length===3)
-  assert.equal(plain(c.options[i]),c.audio)
+  assert.equal(plain(c.options[i%3]),c.audio)
   for(const option of c.options.filter((_,k)=>k!==i)){
    assert.ok(diagnose({c,ans:[plain(option)],mark:0}).includes(c.desc))
   }
@@ -179,10 +218,13 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,last:19,recent:[[pool.listen[0].key,.5]],exam:[{block:3,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,last:19,zero:{1:91},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
+ for(const invalid of [{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
+  assert.equal((await send('/api/save',{...data,progress:{...progress,...invalid}})).status,400)
+ }
  assert.equal((await send('/api/save',data)).status,200)
  assert.equal((await send('/api/save',data)).status,409)
  await send('/api/logout',{})

@@ -235,7 +235,29 @@ const dibujos=(()=>{
  icon.ruler=rect(4,36,92,32,gold)+many(9,i=>line('M'+(10+i*10)+' 36v'+(i%2?7:13)))
  icon.between=use('box',17,58,32)+use('cat',49,50,45)+use('box',82,58,32)
  for(let i=1;i<=31;i++)icon['day'+i]=cal(i+'日')
+ icon['300']=rect(5,16,90,68,white,18)+text(50,62,'300',39)
+ icon.keyInside=icon.inside
+ icon.keySide=icon.outside
+ icon.keyTop=use('box',50,65,75)+use('key',50,22,44)
  icon.pointer=path('M76 4L32 46L8 22L5 95L78 91L54 69L97 26Z',red,ink,5)
+ // Objetos para la ruta de iniciación.
+ icon.kaki=dot(50,56,39,'#ee863d',ink,31)+path('M50 32Q28 40 22 23L44 25L47 10H54L55 24L75 20Q69 37 50 32Z',mint)+line('M23 52q3-8 9-9',white,6)
+ icon.ice=path('M25 42H75L50 95Z',gold)+line('M40 56l16 16M60 56L44 72')+dot(50,33,27,pink)+rect(19,40,62,11,paper,5)+dot(40,25,5,white,'none')
+ icon.tennis=path('M21 91L12 83L44 49L52 57Z',gold)+dot(62,34,32,teal)+dot(62,34,25,sky)+line('M52 14v40m10-44v48m10-44v40M42 24h40m-44 10h48m-44 10h40',white,2)+dot(75,78,15,'#c7e577')+line('M63 74q14-3 15 16',white)
+ icon.knife=path('M39 54L81 8Q104 36 51 71Z',sky)+path('M39 54L51 66L21 96L9 84Z',wood)+dot(22,83,2,white)
+ icon.peach=path('M47 89C-14 68 10 5 49 30C87 5 114 66 47 89Z',pink)+line('M49 32Q68 46 55 65')+path('M48 28Q48 5 80 7Q76 26 48 28Z',mint)
+ icon.tomato=dot(50,55,39,red,ink,35)+path('M49 23L24 15L35 29L24 38L46 34L56 44L59 32L80 34L61 21L59 9Z',mint)+line('M24 55l4-7',white,6)
+ icon.tire=dot(50,50,43,ink)+dot(50,50,29,sky)+dot(50,50,14,white)+many(10,i=>'<g transform="rotate('+i*36+' 50 50)">'+line('M43 13l9 1',blue,3)+'</g>')
+ icon.wine=path('M23 10H77Q89 66 50 66Q11 66 23 10Z',white)+path('M23 32H77Q77 62 50 62Q23 62 23 32Z','#b24b71','none')+line('M50 66V89M27 89H73')
+ icon.radio=rect(7,28,86,59,gold,9)+dot(33,58,18,paper)+line('M19 27L69 5M59 60H82M59 68H82M59 76H82')+rect(55,39,28,11,sky)
+ icon.pencil=path('M12 89L19 64L69 12L89 32L36 83Z',gold)+path('M69 12Q76-1 88 12T89 32Z',pink)+path('M12 89L19 64L36 83Z',paper)+line('M28 72L78 22M16 84L19 85')
+ icon.hundred=dot(50,50,42,sky)+dot(50,50,36,paper)+text(50,61,'100',30)
+ icon.juice=path('M21 32H79L70 90H30Z',gold)+rect(17,26,66,8,paper)+line('M55 25L60 9H81',teal,6)+dot(50,59,15,red)+line('M45 51h5',white)
+ icon.wind=line('M8 37H56C80 37 74 5 58 16Q53 19 53 24M17 51H78Q96 51 89 32M7 64H48C69 64 66 91 47 84',teal,6)
+ icon.coffee=path('M72 40Q108 32 91 57L75 65',white)+path('M12 35H81Q81 81 49 81Q12 81 12 35Z',white)+dot(46,35,34,'#835443',ink,9)+line('M9 85H89M33 20Q25 12 35 6M55 20Q47 11 57 6')
+ icon.spain=rect(6,20,88,60,'#de4945')+rect(8,36,84,28,gold,0,'none')+path('M24 44H35V54Q30 62 24 54Z',red)
+ for(let n=1;n<=10;n++)icon['n'+n]=text(50,49,n,48)+many(n,i=>dot(50+(i%5-(Math.min(n-5*Math.floor(i/5),5)-1)/2)*18,65+Math.floor(i/5)*17,6,i<5?red:mint))
+ icon.sensei=use('cat',50,38,92)+path('M13 57Q31 54 50 64Q69 54 87 57V87Q70 83 50 94Q29 84 13 87Z',teal)+line('M50 64V93')+dot(15,73,9,paper)+dot(85,73,9,paper)+text(33,77,'あ',15,white)+text(67,77,'ア',15,white)
  const defs='<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>'+Object.entries(icon).map(([k,v])=>'<symbol id="ill-'+k+'" viewBox="0 0 100 100">'+v+'</symbol>').join('')+'</defs></svg>'
  function object(code){
   const k=code[0],name=code.slice(1)
@@ -280,8 +302,8 @@ const dibujos=(()=>{
   if(spec==='?camera . museum')return use('photo',151,43,87)+use('girl',242,67,103)+use('question',110,31,53)+use('me',54,66,106)+use('camera',71,90,54)
   if(spec==='over'||spec==='place')return room+use('desk',145,41,151)+use(spec==='over'?'key':'books',145,spec==='over'?43:39,spec==='over'?61:80)+use('pointer',199,27,39)
   if(spec==='fast . bus')return line('M0 106H300M0 56H300',ink,2)+use('bus',63,73,81)+use('train',215,29,60)+line('M119 19h53M86 29h90m-38 10h34',teal,3)+line('M273 5v112',ink,3)+path('M273 6h21v18h-21Z',red)
-  if(/^(turn|left) > (station|bank)$/.test(spec)){
-   const right=spec.startsWith('turn'),building=spec.endsWith('station')?'station':'bank'
+  if(/^(turn|left) > (station|bank|school|library)$/.test(spec)){
+   const right=spec.startsWith('turn'),building=spec.split(' ').at(-1)
    return line('M0 84h300M150 80v55',white,37)+use('tree',right?45:255,41,55)+use('home',right?96:205,42,45)+use(building,right?246:55,36,72)+use('pin',right?213:88,24,37)+line(right?'M150 119V84H235m-12-10 12 10-12 10':'M150 119V84H65m12-10-12 10 12 10','#cd5039',6)
   }
   if(spec==='rain . umbrella > walk')return use('rain',47,32,70)+use('rain',222,32,70)+use('cloud',104,24,51)+use('home',36,90,66)+use('walk',147,77,90)+line('M173 76l-5-38',ink,3)+use('umbrella',165,40,78)+use('arrow',218,90,46)+line('M90 95l-7 12m182-40-7 12m-145-32-7 12',blue,3)
@@ -432,7 +454,7 @@ fire . fuji|水|月|木|土|昨日|明日|day1|boy|2*boy|day3|day4|day5|day6|day
  const counts=['apple','boy','book','page','car']
  function word(unit,h){return wordArt.get(unit+':'+h)}
  function of(c){
-  if(c.m==='visual')return c.pic
+  if(c.pic)return c.pic
   if(c.m==='kanji')return kanjiArt.get(c.key.slice(1,-2))
   if(c.m==='vocab')return word(c.unit,c.audio)
   if(c.m==='verb'){

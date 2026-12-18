@@ -14,6 +14,10 @@ module.exports={getWorker,DB}
 if(require.main===module){
  const h=http.createServer(async(req,res)=>{
  try{
+ if(/^\/voz\/[0-9a-f]{14}\.mp3$/.test(req.url)){
+  const mp3=fs.readFileSync(__dirname+req.url)
+  res.writeHead(200,{'Content-Type':'audio/mpeg','Content-Length':mp3.length});res.end(mp3);return
+ }
  let chunks=[];for await(let c of req)chunks.push(c)
  let r=await getWorker().worker.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined}),{DB})
  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))

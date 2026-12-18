@@ -62,6 +62,10 @@ function diagnose({c,ans,mark}){
  const value=ans[0]||''
  if(mark===1)return ''
  if(!ans.some(Boolean))return 'No has dado una respuesta. Fíjate en la pista de la solución.'
+ if(c.m==='pizarra'&&c.options){
+  const idx=c.options.findIndex(x=>plain(x)===value)
+  return (idx<0?'':('Con «'+value+'» estarías usando la pieza de «'+c.meanings[idx]+'». '))+c.tip.split('. ')[0]+'.'
+ }
  if(c.m==='visual'){
   const chosen=c.options.findIndex(x=>plain(x)===value)
   return (chosen<0?'':('Has elegido «'+c.meanings[chosen]+'». '))+'En la imagen se ve otra cosa. '+c.desc+'.'
@@ -105,12 +109,13 @@ function diagnose({c,ans,mark}){
   return c.m==='count'?'Revisa la lectura del número con ese contador.':c.m==='kanji'?'La lectura y la grafía deben corresponder al mismo carácter en este contexto.':'Esa respuesta no figura entre las equivalencias de esta palabra.'
  }
  if(c.m==='read')return 'El texto apoya otra respuesta. Localiza estas palabras antes de volver a leerlo.'
- if(c.m==='order'){
+ if(c.pieces){
   const idx=ans[0].split(' ').findIndex((s,i)=>s!==plain(c.pieces[i]))
   if(idx>=0&&c.pieces[idx])return 'El primer cambio respecto al modelo está en el bloque '+(idx+1)+'. Ahí va «'+plain(c.pieces[idx])+'».'
  }
  if(c.m==='translation'&&!c.rev)return 'Tu traducción no coincide con el modelo. Comprueba el sentido, el tiempo y la negación. Si lo has expresado de otra forma, compara las dos versiones.'
  if(c.m==='audio')return 'Compara la escritura con lo que oyes. Puedes repetir el audio a velocidad lenta.'
+ if(c.m==='pizarra')return 'Comprueba el orden de los bloques con la frase del modelo.'
  if(c.review)return 'Tu frase difiere del modelo. Revisa el sentido y la forma «'+c.focus+'». Puede haber otras maneras válidas de decirlo.'
  return 'El hueco pide «'+c.focus+'». Mira cómo se une al resto de la frase.'
 }

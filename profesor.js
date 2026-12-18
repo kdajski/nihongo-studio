@@ -72,7 +72,7 @@ function planLesson(p,limit,now,day,voice=true){
    if(++added===2)break
   }
  }
- const modes=['contrast','vocab','visual','order','detect','gap','read','part','verb','translation','talk']
+ const modes=['contrast','vocab','visual','pizarra','order','detect','gap','read','part','verb','translation','talk']
  const queues=modes.map(m=>{
   const list=pool[m].filter(c=>topics.has(c.unit)&&!c.rev&&!p.cards[c.key])
   return rotate(list).sort((a,b)=>Number(recent.has(a.key))-Number(recent.has(b.key))||Number(b.unit===p.last)-Number(a.unit===p.last))
