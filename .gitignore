@@ -1,0 +1,7 @@
+*.sqlite*
+*.db
+Nihongo-Studio.html
+Nihongo-Worker.js
+.env*
+node_modules/
+.dev.vars*

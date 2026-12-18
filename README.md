@@ -1,0 +1,34 @@
+# Nihongo Studio　日本語
+
+[Estudiar en la web](https://nihongo-studio.konraddajski.workers.dev/) · [Dibujar kanji](https://nihongo-studio.konraddajski.workers.dev/#escritura)
+
+Curso interactivo en español para practicar japonés inicial. El temario comprende 25 lecciones con explicaciones, ejemplos y diálogos propios. Los 11 bloques de kanji se estudian de forma independiente.
+
+## Práctica
+
+- Lectura y escritura de kanji. Selecciona «Sin números» para repasar 100 individuales. La opción de dibujo usa el orden y la forma de los trazos y ofrece seis candidatos. El procesamiento se realiza en el dispositivo.
+- Vocabulario bidireccional, conjugación, contadores, dictados mediante la voz japonesa del sistema, frases, partículas, diálogos y simulacros con tiempo.
+- La corrección usa variantes registradas. En traducción libre se puede validar una alternativa. Los sinónimos de vocabulario registrados dan medio punto.
+- El progreso se queda en el navegador en modo invitado. Al registrarte se copia a tu cuenta en D1. No se piden datos de contacto ni existe recuperación de contraseña. Utiliza un alias y una clave única.
+
+## Desarrollo
+
+Con Node.js 26, ejecuta desde la raíz del proyecto los siguientes comandos.
+
+```sh
+node compilar.cjs
+node pruebas.cjs
+node local.cjs
+```
+
+Abre http://127.0.0.1:8796 para probar las cuentas en SQLite. El HTML generado se puede abrir directamente en modo invitado. El archivo index.html es una plantilla.
+
+## Publicación
+
+Los cambios en main ejecutan las pruebas y publican el Worker mediante la API de Cloudflare. GitHub Actions utiliza los secretos CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN y D1_ID. La base se vincula como DB. Las tablas se inicializan en la primera solicitud. No se necesita Wrangler.
+
+## Créditos
+
+Material de práctica original organizado según el itinerario de Minna no Nihongo I y los bloques de Nihongo Challenge. Proyecto independiente, sin afiliación a las editoriales. El [programa de Waseda](https://www.waseda.jp/inst/cjl/assets/uploads/2017/02/syllabus.pdf#page=35) sirve de referencia para agrupar caracteres. No se distribuyen libros, grabaciones ni documentos de clase.
+
+El archivo trazos.js es una adaptación de [KanjiVG r20260714](https://github.com/KanjiVG/kanjivg/releases/tag/r20260714) © Ulrich Apel. Se seleccionaron caracteres del curso y se remuestreó cada trayectoria en diez puntos. Estos datos se distribuyen bajo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
