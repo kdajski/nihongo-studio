@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 const read=file=>fs.readFileSync(__dirname+'/'+file,'utf8').replace(/\r\n/g,'\n')
-const js=['kanji','vocabulario','temario','guias','ejercicios','practica','correccion','trazos','escritura','app'].map(n=>read(n+'.js')).join('\n;\n')
+const js=['kanji','vocabulario','temario','guias','ejercicios','dialogos','practica','correccion','profesor','trazos','escritura','app'].map(n=>read(n+'.js')).join('\n;\n')
 new Function(js.replace('/*ART*/','null'))
 const version=/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA)?process.env.GITHUB_SHA:'local'
 const studio=read('index.html').replace('</head>','<meta name="revision" content="'+version+'"></head>').replace('/*STYLE*/',()=>read('estilo.css')).replace('/*APP*/',()=>js.replace('/*ART*/',()=>JSON.stringify(read('paisaje.svg'))))

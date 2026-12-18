@@ -3,7 +3,7 @@ const {getWorker,DB}=require('./local.cjs')
 const {worker,studio}=getWorker()
 const script=studio.split('<script>')[1].split('</script>')[0]
 new Function(script)
-const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards}')()
+const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck}')()
 assert.equal(lessons.length,25)
 assert.equal(guides.length,lessons.length)
 assert.equal(new Set(guides.map(g=>g.question)).size,25)
@@ -21,13 +21,17 @@ for(const l of lessons){
  assert.ok(g.questions.every(q=>q.startsWith('¿')&&q.endsWith('?')))
  assert.equal(l.examples.length,5)
  assert.ok(pool.part.some(x=>x.unit===l.unit))
+ assert.equal(pool.detect.filter(c=>c.unit===l.unit).length,4)
+ assert.equal(pool.listen.filter(c=>c.unit===l.unit).length,2)
  for(const [mode,count] of Object.entries({gap:11,audio:11,translation:22,talk:4,read:2,contrast:2,order:6})){
   assert.equal(pool[mode].filter(x=>x.unit===l.unit).length,count,l.title+' '+mode)
  }
  const subset=mixedCards.filter(x=>x.unit===l.unit),seq=balancedDeck(subset)
  assert.equal(new Set(seq).size,subset.length)
  assert.equal(seq.length,subset.length)
- const first=seq.slice(0,8).filter(c=>c.source)
+ const kinds=new Set(subset.map(c=>c.m)).size
+ assert.equal(new Set(seq.slice(0,kinds).map(c=>c.m)).size,kinds)
+ const first=seq.slice(0,kinds).filter(c=>c.source)
  assert.equal(new Set(first.map(c=>c.source)).size,first.length)
  assert.ok(l.title&&l.explain&&l.pattern&&l.note&&l.examples[2].ask)
  assert.ok(vocab.filter(x=>x.unit===l.unit).length>=6)
@@ -35,6 +39,53 @@ for(const l of lessons){
 assert.equal(caracteres.length,110)
 assert.equal(caracteres.filter(x=>x.unit!==2).length,100)
 assert.equal(byID.size,Object.values(pool).flat().length)
+assert.equal(scenes.length,6)
+for(const s of scenes)assert.equal(s.turns.length,3)
+for(const c of pool.detect){
+ assert.equal(plain(c.fragments[c.position]),c.wrong)
+ assert.equal(plain(c.fragments.join(''))+'。',plain(c.q))
+ assert.equal(c.fragments.map((x,i)=>i===c.position?c.answer[0]:plain(x)).join('')+'。',c.audio)
+}
+for(const c of pool.listen)assert.ok(c.dialog.length===4&&c.dialog.every(Boolean))
+for(let i=1;i<=5;i++){
+ const topics=new Set(Array.from({length:5},(_,j)=>5*i-4+j))
+ assert.equal(examGroup(topics),i)
+ const exam=blockDeck(mixedCards.filter(c=>topics.has(c.unit))).slice(0,20)
+ for(const unit of topics)assert.equal(exam.filter(c=>c.unit===unit).length,4)
+}
+assert.equal(examGroup(new Set([1,2,3,4,6])),0)
+{
+ const state={last:1,seen:{},cards:{},wrong:{},recent:[],dates:{}}
+ const now=1000,day='2026-12-18'
+ const plan=planLesson(state,6,now,day)
+ assert.equal(plan.deck.length,6)
+ assert.ok(plan.deck.every(c=>c.unit===1))
+ const first=plan.deck[0]
+ const session={deck:plan.deck,pos:1,settings:{plan},results:[{c:first,mark:0}]}
+ remember(state,first,0,now)
+ assert.equal(strengths(state).weak[0].c.key,first.key)
+ adaptNext(session,state)
+ assert.match(plan.reasons.get(plan.deck[1].key),/paso a paso/)
+ session.pos=2;session.results=[{c:first,mark:1},{c:plan.deck[1],mark:1}]
+ adaptNext(session,state)
+ assert.ok(['gap','translation','talk'].includes(plan.deck[2].m))
+ assert.equal(new Set(plan.deck).size,plan.deck.length)
+ const pending=planLesson(state,30,now+599999,day).deck
+ assert.ok(first.source&&!pending.some(x=>x.source===first.source))
+ const phrases=pending.map(x=>x.source).filter(Boolean)
+ assert.equal(new Set(phrases).size,phrases.length)
+ assert.equal(planLesson(state,10,now+600000,day).deck[0],first)
+ for(const interval of [1,3,7,0]){
+  remember(state,first,1,now)
+  assert.equal(state.cards[first.key]?.due||now,now+interval*86400000)
+ }
+ assert.equal(state.wrong[first.key],undefined)
+ remember(state,pool.listen[0],0,now)
+ assert.ok(!planLesson(state,15,now+700000,day,false).deck.some(c=>c.m==='listen'))
+ for(let i=0;i<105;i++)remember(state,pool.vocab[0],1,now)
+ assert.equal(state.recent.length,100)
+ assert.ok(strengths(state).strong.length)
+}
 for(const v of vocab)assert.ok(v.es&&/^[ぁ-ん]+$/.test(v.h))
 for(const x of byID.values()){
  const rule=answerRule(x)
@@ -42,7 +93,7 @@ for(const x of byID.values()){
  for(const ans of [[],['prueba']])assert.ok(diagnose({c:x,ans,mark:0}),x.key)
  if(x.options){
   const opts=choices(x,[]).map(plain)
-  assert.equal(new Set(opts).size,3)
+  assert.equal(new Set(opts).size,x.m==='detect'?2:3)
   assert.equal(opts.filter(v=>grade(x,[v])===1).length,1,x.key)
   if(x.m==='contrast')for(const [v,reason] of x.alternatives){
    assert.ok(reason&&diagnose({c:x,ans:[plain(v)],mark:0})===reason,x.key)
@@ -103,7 +154,9 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,last:19}}
+ const data={id:1,version:0,progress:{...progress,last:19,recent:[[pool.listen[0].key,.5]],exam:[{block:3,day:'2026-12-18',n:20,score:17}]}}
+ assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
+ assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
  assert.equal((await send('/api/save',data)).status,200)
  assert.equal((await send('/api/save',data)).status,409)

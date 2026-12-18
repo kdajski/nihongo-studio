@@ -12,7 +12,12 @@ El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji
 
 ## Práctica
 
-- [Práctica mixta](https://nihongo-studio.konraddajski.workers.dev/#mix) alterna hasta nueve tipos de actividad. En cada tema hay seis frases para ordenar, dos contrastes gramaticales y una lectura con dos preguntas. Las frases nuevas también sirven para dictados, huecos, traducciones y diálogos.
+- [Profesor personal y repaso diario](https://nihongo-studio.konraddajski.workers.dev/#profesor). El plan prioriza los errores y los repasos vencidos. Usa hasta 100 resultados recientes, los temas estudiados y el objetivo diario. Se adapta durante la ronda con reglas en el navegador. El historial reciente contiene identificadores y puntuaciones, sin texto escrito por el estudiante.
+- [Detective de errores](https://nihongo-studio.konraddajski.workers.dev/#detect). Primero marca el fragmento incorrecto y después escoge su sustituto.
+- [Conversaciones simuladas](https://nihongo-studio.konraddajski.workers.dev/#scene). Seis escenas guiadas de tres turnos con selección de frases o escritura. [Comprensión auditiva](https://nihongo-studio.konraddajski.workers.dev/#listen) incluye 25 conversaciones con dos preguntas cada una, velocidad lenta y transcripción. La reproducción utiliza las voces japonesas disponibles en el navegador, con preferencia por las locales.
+- [Simulacros](https://nihongo-studio.konraddajski.workers.dev/#exam). Cinco bloques de cinco temas con resultados desglosados. También puedes combinar los temas manualmente.
+
+- [Práctica mixta](https://nihongo-studio.konraddajski.workers.dev/#mix) alterna hasta diez tipos de actividad. En cada tema hay seis frases para ordenar, dos contrastes gramaticales y una lectura con dos preguntas. Las frases nuevas también sirven para dictados, huecos, traducciones y diálogos.
 - Al fallar, compara tu respuesta con el modelo y lee la explicación. «Otro ejemplo del tema» permite probar otra construcción sin cambiar la nota cuando quedan ejemplos disponibles. En el simulacro las soluciones aparecen al final.
 - Al escribir frases puedes combinar los kanji del modelo con sus lecturas. La corrección funciona en el dispositivo mediante reglas y ejemplos. En la práctica de traducción, conversación y ordenación puedes aceptar una alternativa que consideres válida.
 - Lectura y escritura de kanji. Selecciona «Sin números» para repasar 100 individuales. La opción de dibujo usa el orden y la forma de los trazos y ofrece seis candidatos. El procesamiento se realiza en el dispositivo.

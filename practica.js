@@ -72,6 +72,7 @@ Máquinas 台|いちだい にだい さんだい よんだい ごだい ろく�
 Horas 時|いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ じゅういちじ じゅうにじ
 Día del mes 日|ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか じゅういちにち じゅうににち じゅうさんにち じゅうよっか じゅうごにち じゅうろくにち じゅうしちにち じゅうはちにち じゅうくにち はつか にじゅういちにち にじゅうににち にじゅうさんにち にじゅうよっか にじゅうごにち にじゅうろくにち にじゅうしちにち にじゅうはちにち にじゅうくにち さんじゅうにち さんじゅういちにち`.split('\n').map(line=>line.split('|'))
 const drills=[
+ ['detect','Detective de errores','Localiza y corrige el fallo','探'],['listen','Comprensión auditiva','Escucha un diálogo y responde','耳'],['scene','Conversaciones simuladas','Resuelve una situación real','話'],
  ['mix','Práctica mixta','Combina actividades con corrección inmediata','練'],['order','Ordenar frases','Construye la frase por bloques','組'],['contrast','Elige la forma','Distingue opciones parecidas','選'],['read','Comprensión lectora','Lee una historia y busca pistas','読'],
  ['kanji','Kanji','Lectura y escritura','漢'],['vocab','Vocabulario','Japonés ↔ español','あ'],['gap','Completar frases','Gramática en contexto','文'],['verb','Conjugaciones','Siete formas verbales','動'],['translation','Traducción','Frases en ambas direcciones','訳'],['audio','Dictado','Escucha y escribe','音'],['talk','Conversación','Responde en contexto','話'],['part','Partículas','は, が, を, で y más','助'],['count','Contadores','Fechas, horas y objetos','数'],['exam','Simulacro','Prueba mixta con tiempo','試']]
 const typeName=m=>drills.find(d=>d[0]===m)?.[1]||'Mis errores'
@@ -121,7 +122,23 @@ function phraseCard(e,m,rev=false){
  detail:plain(e.jp)+' · '+e.es,tip:e.tip,jp:!es,writing:es?'':a,review:['translation','talk','order'].includes(m)}
 }
 const particles=['は','が','に','で','を','と','の','も','まで','から','より','へ']
+const scenes=makeScenes()
+function detective(e,index){
+ const model=e.jp.match(/\[(.+?)\]/)[1]
+ const [wrong,why]=e.alternatives[index]
+ const parts=e.jp.split(/\[.+?\]/).map(s=>s.replace(/。$/,''))
+ const before=e.pieces.join(' ').split('[')[0].trim().split(' ').filter(Boolean)
+ const after=e.pieces.join(' ').split(']')[1].trim().split(' ').filter(Boolean)
+ return {m:'detect',key:'detect'+e.id+'-'+index,unit:e.unit,source:e.id,
+  q:parts[0]+wrong+parts[1]+'。',prompt:'Encuentra el fragmento que no encaja con la traducción',hint:e.es,
+  fragments:[...before,wrong,...after],position:before.length,wrong:plain(wrong),
+  answer:[plain(model)],options:[model,e.alternatives[1-index][0]],focus:plain(model),
+  tip:why+' '+e.tip,detail:plain(e.jp)+' · '+e.es,audio:plain(e.jp)}
+}
 const pool={
+ detect:newPhrases.filter(e=>e.alternatives.length).flatMap(e=>[detective(e,0),detective(e,1)]),
+ listen:makeListening().flat(),
+ scene:scenes.flatMap(x=>x.turns),
  read:practiceUnits.flatMap(u=>u.reading.map(c=>({...c,audio:plain(c.passage)}))),
  contrast:newPhrases.filter(e=>e.alternatives.length).map(e=>phraseCard(e,'contrast')),
  order:newPhrases.map(e=>phraseCard(e,'order')),

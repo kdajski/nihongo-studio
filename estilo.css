@@ -539,3 +539,82 @@ details[open] summary{margin-bottom:10px}
  .coached .verdict{flex-wrap:nowrap}
  .correction .split{flex-wrap:wrap}
 }
+
+/* Plan diario */
+.teacherBanner{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:17px 20px;background:var(--surface);flex-wrap:wrap}
+.teacherBanner p{font-size:14px;margin-top:3px}
+.teacherBanner h3{letter-spacing:-.3px}
+.teacherBanner .badge{height:42px;min-width:42px}
+.planCard h2,.skill strong{letter-spacing:-.2px}
+.planCard>.row{margin-top:22px;gap:22px}
+.planCard>.row .field{max-width:180px}
+.planCard>small{display:block;margin-top:10px}
+.planCard>.track{height:9px}
+#planList{margin:22px 0;display:grid;gap:2px}
+#planList .split{padding:10px 14px;border-radius:10px;font-weight:600;background:var(--hover);color:var(--red)}
+#planList .split:nth-child(2){color:var(--blue)}
+#planList .split:nth-child(3){color:var(--green)}
+#planList .split:nth-child(n+2){background:color-mix(in srgb,currentColor 8%,var(--surface))}
+#planList strong{font-size:20px}
+.skill p{font-size:14px;margin-top:5px}
+.skill+.skill{border-top:1px solid var(--line);padding-top:16px}
+.skill .row{margin-top:8px;gap:4px}
+.coachCue{padding:9px 14px;background:var(--warm);border-radius:11px;color:var(--blue);font-size:14px;margin-top:16px}
+.coachCue svg{margin-right:5px}
+.examReport,.storyEnd,.planOutro{margin-top:20px}
+.blocksCard .filters button[aria-pressed=true],.detect [aria-pressed=true]:enabled{color:var(--red);background:var(--soft);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.blocksCard button{font-size:15px}
+.scenarios{margin-top:24px}
+.scenarios .card{grid-template-rows:auto auto 1fr auto;align-content:stretch}
+.scenarios h2{font-size:23px}
+.scenarios .badge{width:48px}
+.scenarios button{width:100%}
+.story,.listening,.detect{display:grid;gap:14px;text-align:left;width:100%;min-width:0}
+.story>strong{color:var(--green)}
+.story>strong+p{margin-top:-10px}
+.story>p,.listening p,.detect p{font-size:16px}
+.bubble{padding:14px 19px;font-size:21px;line-height:1.9;border-radius:3px 18px 18px;background:var(--warm);margin:7px 0;max-width:100%}
+.bubble .split{flex-wrap:nowrap}
+.bubble small{display:block;color:var(--blue);font-weight:600}
+.reply{margin-left:10%;border-radius:18px 3px 18px 18px;background:var(--soft)}
+.grid.answers.sceneAnswers{grid-template-columns:minmax(0,1fr)}
+.question:has(.story)>p:first-child{display:none}
+.question:has(.detect)+form .answers.contextual{grid-template-columns:repeat(2,minmax(0,1fr))}
+.question:has(.detect)+form .answers.contextual button{min-width:0}
+.hintCard{margin-top:12px;padding:12px 15px;text-align:left;background:var(--warm);border-radius:11px}
+.hintCard summary{color:var(--green)}
+.hintCard p{color:var(--ink);font-size:15px;line-height:1.75}
+.hintCard a{font-size:14px;color:var(--red);display:inline-block;margin-top:8px}
+.grid.sceneAnswers button{text-align:left;padding:13px 18px}
+.listening .row.wrap,.detect .row{justify-content:center}
+.listening,.detect{text-align:center}
+.listening h2{font:650 clamp(20px,2vw,25px)/1.4 "Segoe UI",sans-serif}
+.transcript{padding:12px 15px;background:var(--warm);border-radius:12px;text-align:left;font-size:15px}
+.transcript .row{padding-block:7px;line-height:1.9;gap:13px;border-top:1px solid var(--line);font-size:17px}
+.transcript .row b{color:var(--green)}
+.transcript .row:nth-child(odd) b{color:var(--blue)}
+.transcript .ghost{margin-left:auto}
+.detect .row{gap:7px}
+.detect .row button{font-size:21px;line-height:1.9;padding:9px 13px}
+.detect button:disabled{opacity:1}
+.detect .bad rt{color:inherit}
+.detect [aria-pressed=true]:disabled{outline:2px solid currentColor}
+.detect .row button[aria-pressed=true] rt{color:inherit}
+#findPrompt{color:var(--blue);font-weight:600}
+@media(max-width:650px){
+ .teacherBanner{padding:14px;gap:7px}
+ .teacherBanner .ghost{padding-left:0}
+ .teacherBanner p{font-size:13px}
+ .planCard>.row{gap:12px}
+ .blocksCard button{flex:auto;font-size:14px;padding-inline:8px}
+ .story .bubble,.transcript .row{font-size:17px}
+ .story .bubble{padding:11px}
+ .detect .row button{font-size:18px;padding:8px 11px}
+ .transcript{padding:12px}
+ .transcript .row{gap:8px}
+ .quiz .listening .action{padding:12px 11px}
+ .listening .row.wrap{gap:6px}
+ .listening .row.wrap>button{padding-inline:10px}
+ .examReport .split{font-size:14px}
+ .coachCue{font-size:13px}
+}

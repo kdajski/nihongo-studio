@@ -1,15 +1,21 @@
 // Práctica y simulacro comparten las reglas de puntuación y el mismo informe.
-const mixedModes=['order','contrast','read','part','vocab','gap','verb','translation','talk']
+const mixedModes=['order','contrast','read','part','vocab','gap','verb','translation','talk','detect']
 const mixedCards=mixedModes.flatMap(m=>pool[m].filter(c=>!c.rev))
 function balancedDeck(random){
- const groups=shuffle([...new Set(random.map(x=>x.m))]).map(m=>random.filter(c=>c.m===m))
+ // Reserva primero las frases de las modalidades con menos ejemplos distintos.
+ const groups=Object.values(Object.groupBy(random,c=>c.m)).map(cards=>({cards,size:new Set(cards.map(c=>c.source)).size})).sort((a,b)=>a.size-b.size)
  const seen=new Set(),first=[],later=[]
- while(groups.some(g=>g.length))for(const group of groups){
-  if(!group.length)continue
-  const i=group.findIndex(c=>!c.source||!seen.has(c.source))
-  const card=i<0?group.pop():group.splice(i,1)[0]
-  if(card.source)seen.add(card.source)
-  ;(i<0?later:first).push(card)
+ while(groups.some(g=>g.cards.length)){
+  const round=[]
+  for(const {cards} of groups){
+   if(!cards.length)continue
+   const i=cards.findIndex(c=>!c.source||!seen.has(c.source))
+   if(i<0){later.push(cards.pop());continue}
+   const card=cards.splice(i,1)[0]
+   if(card.source)seen.add(card.source)
+   round.push(card)
+  }
+  first.push(...shuffle(round))
  }
  return first.concat(later)
 }
@@ -56,6 +62,9 @@ function diagnose({c,ans,mark}){
  const value=ans[0]||''
  if(mark===1)return ''
  if(!ans.some(Boolean))return 'No has dado una respuesta. Fíjate en la pista de la solución.'
+ if(c.m==='detect')return 'El fragmento que cambia el sentido es «'+c.wrong+'». Sustitúyelo por «'+c.focus+'».'
+ if(c.m==='scene')return 'El objetivo de tu turno era «'+c.hint+'». Compara tu frase con la respuesta propuesta.'
+ if(c.m==='listen')return 'Vuelve a escuchar el diálogo y fíjate en la pista. Puedes desplegar la transcripción para comprobarla.'
  if(c.m==='kanji'&&ans.length===2&&mark===.5)return sameAnswer(c.answer[0],value)?'Has acertado la lectura. Revisa el segundo campo, que pide la grafía.':'Has acertado el kanji. Revisa su lectura en hiragana.'
  if(c.m==='vocab'&&mark===.5)return 'Has escrito un sinónimo admitido. Suma medio punto porque la ficha practica otra traducción principal.'
  if(c.jp&&value&&c.m!=='order'){
