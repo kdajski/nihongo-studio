@@ -52,11 +52,11 @@ Deseos y finalidad|ほしい・たい・に行く|Para desear un objeto usa が�
 新(あたら)しい車(くるま)が[欲(ほ)しい]です。|Quiero un coche nuevo.
 海(うみ)へ泳(およ)ぎ[に]行(い)きます。|Voy al mar a nadar.
 何(なに)を食(た)べたいですか。|寿司(すし)を[食(た)べたい]です。|Quiero comer sushi.
-Peticiones y acciones|〜てください・〜ています|La forma て seguida de ください expresa una petición. Con います puede indicar una acción que está pasando ahora. ましょうか sirve para ofrecer ayuda.|En el grupo I, く suele pasar a いて. La excepción más útil es 行く → 行って.
+Peticiones y acciones|〜てください・〜ています|La forma て seguida de ください expresa una petición. Con います puede indicar una acción que está pasando ahora. ましょうか sirve para ofrecer ayuda.|En el grupo I, く suele pasar a いて. La excepción más útil es 行(い)く → 行(い)って.
 窓(まど)を[開(あ)けて]ください。|Abre la ventana, por favor.
 荷物(にもつ)を持(も)ち[ましょうか]。|¿Te llevo el equipaje?
 今(いま)何(なに)をしていますか。|本(ほん)を[読(よ)んで]います。|Estoy leyendo un libro.
-Permiso y prohibición|てもいい・てはいけない|Pregunta si algo está permitido con てもいいですか. Para prohibir usa てはいけません. Con algunos verbos, ています indica un estado que sigue vigente.|Para decir que no sabes algo se usa 知りません. Para «lo sé», 知っています.
+Permiso y prohibición|てもいい・てはいけない|Pregunta si algo está permitido con てもいいですか. Para prohibir usa てはいけません. Con algunos verbos, ています indica un estado que sigue vigente.|Para decir que no sabes algo se usa 知(し)りません. Para «lo sé», 知(し)っています.
 ここで写真(しゃしん)を撮(と)って[もいい]ですか。|¿Puedo hacer fotos aquí?
 ここで泳(およ)いで[はいけません]。|Está prohibido nadar aquí.
 どこに住(す)んでいますか。|大阪(おおさか)に[住(す)んで]います。|Vivo en Osaka.
@@ -68,7 +68,7 @@ Obligación y forma negativa|ないで・なければ・なくても|Usa ない�
 ここで写真(しゃしん)を[撮(と)らないで]ください。|No hagas fotos aquí, por favor.
 薬(くすり)を飲(の)ま[なければ]なりません。|Tengo que tomar la medicina.
 明日(あした)も来(こ)なければなりませんか。|いいえ、[来(こ)なくても]いいです。|No, no hace falta que vengas.
-Capacidades y aficiones|辞書形・ことができる|La forma de diccionario seguida de こと convierte una acción en una idea. Añade ができます para expresar capacidad. Para hablar de una afición usa 趣味は〜ことです.|Incluso en pasado, el verbo anterior a 前に va en forma de diccionario.
+Capacidades y aficiones|辞書形・ことができる|La forma de diccionario seguida de こと convierte una acción en una idea. Añade ができます para expresar capacidad. Para hablar de una afición usa 趣味は〜ことです.|Incluso en pasado, el verbo anterior a 前(まえ)に va en forma de diccionario.
 漢字(かんじ)を読(よ)む[ことができます]。|Sé leer kanji.
 趣味(しゅみ)は写真(しゃしん)を[撮(と)る]ことです。|Mi afición es hacer fotos.
 いつ本(ほん)を読(よ)みますか。|寝(ね)る[前(まえ)に]読(よ)みます。|Leo antes de dormir.
@@ -76,15 +76,15 @@ Experiencias y cambios|たことがある・たり・なる|Usa la forma た má
 京都(きょうと)へ[行(い)った]ことがあります。|He estado en Kioto.
 だんだん[暖(あたた)かく]なりました。|Poco a poco ha ido haciendo más calor.
 休(やす)みの日(ひ)は何(なに)をしますか。|本(ほん)を[読(よ)んだり]、泳(およ)いだりします。|Hago cosas como leer y nadar.
-Registro informal|普通形・普通体|Entre personas de confianza puedes sustituir ます por la forma simple. Al preguntar, suele bastar con subir la entonación. En afirmaciones con nombres se usa だ.|Con adjetivos en い se omite です sin añadir だ. La forma informal de 高いです es 高い.
+Registro informal|普通形・普通体|Entre personas de confianza puedes sustituir ます por la forma simple. Al preguntar, suele bastar con subir la entonación. En afirmaciones con nombres se usa だ.|Con adjetivos en い se omite です sin añadir だ. La forma informal de 高(たか)いです es 高(たか)い.
 昨日(きのう)は学校(がっこう)へ[行(い)かなかった]。|Ayer no fui a la escuela.
 明日(あした)は休(やす)み[だ]。|Mañana es día libre.
 もう食(た)べた？|ううん、まだ[食(た)べてない]。|No, todavía no he comido.
-Opiniones y citas|と思う・と言う・でしょう|Pon la opinión en forma simple antes de と思います. と también introduce lo que alguien dijo. Con でしょう puedes buscar confirmación.|Un nombre o un adjetivo な en presente afirmativo necesita だ antes de と思います.
+Opiniones y citas|と思う・と言う・でしょう|Pon la opinión en forma simple antes de と思います. と también introduce lo que alguien dijo. Con でしょう puedes buscar confirmación.|Un nombre o un adjetivo な en presente afirmativo necesita だ antes de と思(おも)います.
 明日(あした)は雨(あめ)[だ]と思(おも)います。|Creo que mañana lloverá.
 先生(せんせい)は「おはよう」[と]言(い)いました。|El profesor dijo buenos días.
 この本(ほん)はどうですか。|面白(おもしろ)い[と思(おも)います]。|Creo que es interesante.
-Describir personas y cosas|普通形 ＋ nombre|Toda la frase que describe un nombre se coloca delante de él. Usa el verbo en forma simple y marca el sujeto interno con が. La partícula posterior depende del papel del nombre en la oración principal.|Para ropa usa 着る en el torso, はく en piernas y pies, かぶる en la cabeza y かける para gafas.
+Describir personas y cosas|普通形 ＋ nombre|Toda la frase que describe un nombre se coloca delante de él. Usa el verbo en forma simple y marca el sujeto interno con が. La partícula posterior depende del papel del nombre en la oración principal.|Para ropa usa 着(き)る en el torso, はく en piernas y pies, かぶる en la cabeza y かける para gafas.
 これは私(わたし)[が]作(つく)ったケーキです。|Este es el pastel que hice.
 昨日(きのう)[買(か)った]本(ほん)を読(よ)みます。|Voy a leer el libro que compré ayer.
 田中(たなか)さんはどの人(ひと)ですか。|眼鏡(めがね)を[かけている]人(ひと)です。|Es la persona que lleva gafas.
@@ -92,11 +92,11 @@ Cuándo y cómo llegar|とき・と|とき sitúa una acción en el tiempo. 辞�
 子供(こども)[の]とき、よく泳(およ)ぎました。|Cuando era pequeño nadaba a menudo.
 ここを押(お)す[と]、ドアが開(あ)きます。|Al pulsar aquí se abre la puerta.
 駅(えき)はどこですか。|右(みぎ)に[曲(ま)がる]と、左(ひだり)にあります。|Al girar a la derecha queda a la izquierda.
-Favores y ayuda|てくれる・てもらう・てあげる|Con てくれます, quien hace algo por mí es el sujeto. Con てもらいます, el sujeto recibe el favor. Con てあげます, el sujeto hace algo por otra persona.|Compara 友達が教えてくれた y 友達に教えてもらった. El favor es el mismo, pero cambia el punto de vista.
+Favores y ayuda|てくれる・てもらう・てあげる|Con てくれます, quien hace algo por mí es el sujeto. Con てもらいます, el sujeto recibe el favor. Con てあげます, el sujeto hace algo por otra persona.|Compara 友達(ともだち)が教(おし)えてくれた y 友達(ともだち)に教(おし)えてもらった. El favor es el mismo, pero cambia el punto de vista.
 姉(あね)が手伝(てつだ)って[くれました]。|Mi hermana mayor me ayudó.
 私(わたし)は友達(ともだち)に写真(しゃしん)を撮(と)って[もらいました]。|Un amigo me hizo una foto.
 妹(いもうと)に何(なに)をしましたか。|漢字(かんじ)を教(おし)えて[あげました]。|Le enseñé kanji.
-Condiciones y concesiones|〜たら・〜ても|Añade ら a la forma た para expresar una condición o algo que sucederá cuando termine otra acción. La forma て más も indica que el resultado se mantiene a pesar de una circunstancia.|Para «si es barato» usa 安かったら. Para «aunque sea caro» usa 高くても. Con nombres, usa だったら y でも.
+Condiciones y concesiones|〜たら・〜ても|Añade ら a la forma た para expresar una condición o algo que sucederá cuando termine otra acción. La forma て más も indica que el resultado se mantiene a pesar de una circunstancia.|Para «si es barato» usa 安(やす)かったら. Para «aunque sea caro» usa 高(たか)くても. Con nombres, usa だったら y でも.
 時間(じかん)が[あったら]、散歩(さんぽ)します。|Si tengo tiempo, daré un paseo.
 雨(あめ)が[降(ふ)っても]、行(い)きます。|Aunque llueva, iré.
 いつ電話(でんわ)しますか。|駅(えき)に[着(つ)いたら]、電話(でんわ)します。|Cuando llegue a la estación llamaré.

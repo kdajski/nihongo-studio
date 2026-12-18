@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5ecda"/><stop offset="1" stop-color="#f9d4af"/></linearGradient>
- <linearGradient id="fade"><stop stop-color="#f5ecda"/><stop offset=".38" stop-color="#f5ecda" stop-opacity="0"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--horizon)"/></linearGradient>
+ <linearGradient id="fade"><stop style="stop-color:var(--sky)"/><stop offset=".38" style="stop-color:var(--sky)" stop-opacity="0"/></linearGradient>
  <linearGradient id="mount" x2=".2" y2="1"><stop stop-color="#41667a"/><stop offset="1" stop-color="#94aaa4"/></linearGradient>
  <pattern id="water" width="70" height="13" patternUnits="userSpaceOnUse"><path d="M1 3h47m5 0h8M24 9h42" stroke="#f8eaca" stroke-width="1.7" opacity=".7"/></pattern>
  <pattern id="wood" width="9" height="7" patternUnits="userSpaceOnUse"><rect width="9" height="7" fill="#aa4731"/><path stroke="#f0a25d" stroke-width="2" d="M2 0V7"/></pattern>
@@ -11,7 +11,7 @@
  <g id="sprig"><use href="#sakura" color="#e89577"/><use href="#sakura" transform="translate(15 -7) scale(.8)" color="#f0b495"/><use href="#sakura" transform="translate(-12 9) scale(.63)" color="#dc6a5a"/><use href="#sakura" transform="translate(12 9) scale(.57)" color="#ffdbc3"/></g>
 </defs>
 <path fill="url(#sky)" d="M0 0H720V320H0z"/>
-<circle cx="463" cy="111" r="77" fill="#e76649"/>
+<circle cx="463" cy="111" r="77" style="fill:var(--sun)"/>
 <path fill="#fff6e2" d="M222 83h140q6 0 6 3t-6 3H222zm63 -12h88q8 0 8 3t-8 3h-88zM471 120h82a13 13 0 0 1 24 -4 23 23 0 0 1 42 5h57v6H471zM133 132h54q14 -22 31 -8 18 -34 51 3h44v11H133z"/>
 <path fill="#aeb6a6" d="M0 220l165 -77 51 33 60 -27 174 51 84 -34 46 12 110 -62 30 18v120H0z"/>
 <path fill="url(#mount)" d="M81 242Q239 194 346 85l11 1 6 -3 22 2 9 -2Q483 185 600 226v34H81z"/>

@@ -59,7 +59,7 @@ function handwriting(target,free=false,pattern=''){
   for(const line of lines){
    ctx.beginPath();ctx.moveTo(...line[0]);ctx.lineTo(...line[0]);for(const p of line)ctx.lineTo(...p);ctx.stroke()
   }
-  $('strokeN').textContent=lines.length+' trazos'
+  $('strokeN').textContent=lines.length+(lines.length===1?' trazo':' trazos')
  }
  function update(){
   paint()

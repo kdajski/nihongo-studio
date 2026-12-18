@@ -4,6 +4,12 @@
 
 Curso interactivo en español para practicar japonés inicial. El temario comprende 25 lecciones con explicaciones, ejemplos y diálogos propios. Los 11 bloques de kanji se estudian de forma independiente.
 
+## Estudiar por temas
+
+En [Temario](https://nihongo-studio.konraddajski.workers.dev/#curso) puedes buscar un número, un título o una estructura y filtrar los temas pendientes. Cada guía contiene una frase por partes, tres pasos y una pregunta con explicación. La prueba rápida no altera el progreso. En Ejemplos puedes ocultar el español y escuchar por separado las dos partes de cada diálogo. La pestaña Práctica selecciona la lección que tienes abierta.
+
+El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji, Sakura y Yoru. El color se guarda en el navegador, independientemente de la cuenta.
+
 ## Práctica
 
 - Lectura y escritura de kanji. Selecciona «Sin números» para repasar 100 individuales. La opción de dibujo usa el orden y la forma de los trazos y ofrece seis candidatos. El procesamiento se realiza en el dispositivo.
