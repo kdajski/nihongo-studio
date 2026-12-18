@@ -19,4 +19,17 @@ await api('','PUT',form)
 const current=await api('/settings')
 if(!current.bindings?.some(b=>b.type==='d1'&&b.name==='DB'&&b.id===id))throw Error('Comprueba la vinculación DB.')
 if(!(await api('/subdomain')).enabled)await api('/subdomain','POST',JSON.stringify({enabled:true,previews_enabled:false}))
-console.log('Nihongo Studio publicado con DB.')
+// Comprobar la respuesta anónima exacta sin enviar las credenciales de Cloudflare al sitio.
+const site='https://nihongo-studio.konraddajski.workers.dev/'
+const expected=(await readFile('Nihongo-Studio.html','utf8')).replace('/*ACCOUNT*/null','null')
+let result='Sin respuesta'
+for(let attempt=0;attempt<15;attempt++){
+ if(attempt)await new Promise(resolve=>setTimeout(resolve,4000))
+ try{
+  const response=await fetch(site,{redirect:'error',signal:AbortSignal.timeout(6000)})
+  if(response.ok&&await response.text()===expected){result='OK';break}
+  result=response.ok?'Se sigue recibiendo otra versión':'HTTP '+response.status
+ }catch{result='No se pudo acceder al sitio'}
+}
+if(result!=='OK')throw Error('No se pudo verificar el despliegue. '+result)
+console.log('Nihongo Studio publicado con DB y HTML verificado en',site,process.env.GITHUB_SHA||'local')

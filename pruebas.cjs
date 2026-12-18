@@ -55,7 +55,9 @@ async function test(){
  const send=async(path,data)=>{const r=await worker.fetch(new Request(origin+path,{method:data?'POST':'GET',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(data)}),{DB});cookie=r.headers.get('set-cookie')?.split(';')[0]??cookie;return r}
  const progress={last:2,seen:{1:true},cards:{k:{step:1,due:123}},goal:15,wrong:{},dates:{},stats:{},exam:[],furigana:true}
  const user={name:'Local',proof:'a'.repeat(64),progress}
- assert.equal((await send('/')).status,200)
+ const home=await send('/')
+ assert.equal(home.status,200)
+ assert.equal(await home.text(),studio.replace('/*ACCOUNT*/null','null'))
  assert.equal((await send('/api/register',user)).status,200)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
  const data={id:1,version:0,progress:{...progress,last:19}}
