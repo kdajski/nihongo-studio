@@ -14,8 +14,9 @@ module.exports={getWorker,DB}
 if(require.main===module){
  const h=http.createServer(async(req,res)=>{
  try{
- if(/^\/voz\/[0-9a-f]{14}\.mp3$/.test(req.url)){
-  const mp3=fs.readFileSync(__dirname+req.url)
+ const path=req.url.split('?')[0]
+ if(/^\/voz\/[0-9a-f]{14}\.mp3$/.test(path)){
+  const mp3=fs.readFileSync(__dirname+path)
   res.writeHead(200,{'Content-Type':'audio/mpeg','Content-Length':mp3.length});res.end(mp3);return
  }
  let chunks=[];for await(let c of req)chunks.push(c)

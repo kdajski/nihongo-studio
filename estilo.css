@@ -705,11 +705,62 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
 .zword .ghost{margin:0;min-height:44px;min-width:40px}
 .zstart{padding:10px 0}
 .zlearn>.card{gap:20px}
-#ztrace{background:var(--surface);padding:19px}
-#ztrace strong{font-size:26px}
-.zpaper{position:relative;justify-content:center;border-radius:18px;margin:14px auto;aspect-ratio:1;width:min(100%,45dvh);container-type:inline-size;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,var(--paper)}
-.zpaper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;color:var(--red)}
-#zguide{font-size:76cqi;line-height:1;opacity:.22;user-select:none;white-space:nowrap}
+.zswitch{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.zswitch:hover{background:var(--hover);border-color:var(--edge)}
+.zswitch b{display:grid;place-items:center;background:var(--sand);color:var(--ochre);width:45px;height:45px;border-radius:13px;font-size:23px}
+.zswitch span{flex:1}
+.zswitch small{display:block;font-weight:400}
+.zletters button{position:relative}
+.zletters .mastered{border-color:var(--green)}
+.zletters .mastered:after{content:"✓";position:absolute;top:-5px;right:-4px;line-height:20px;width:20px;border-radius:50%;font-size:13px;color:var(--on);background:var(--green)}
+#zcount{color:var(--green);font-weight:600}
+#ztrace{background:var(--surface);padding:16px 21px;max-height:96dvh;overscroll-behavior:contain}
+#ztrace strong{font-size:30px}
+#ztrace .ztop,#ztrace .zsub{flex-wrap:nowrap;gap:6px}
+#ztrace .row{gap:7px}
+#ztrace .ghost{margin:0;min-height:40px}
+#ztrace .zsub label{font-size:14px}
+.zsteps:not([hidden]){display:flex;gap:5px;margin:6px 0 11px}
+.zsteps button{display:flex;position:relative;flex:0 1 61px;min-width:0;padding:5px 1px 0;background:var(--paper)}
+.zsteps button[aria-current=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
+.zsteps button span{font-size:11px;position:absolute;top:0;left:4px;color:var(--faint)}
+.zsteps svg{width:100%;height:auto}
+.zpaper{position:relative;justify-content:center;border-radius:18px;margin:5px auto;aspect-ratio:1;width:min(100%,42dvh);background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,var(--paper);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.zpaper canvas,#zguide{position:absolute;inset:0;width:100%;height:100%}
+.zpaper canvas{touch-action:none;cursor:crosshair}
+#ztrace polyline{fill:none;stroke-width:4.7;stroke-linecap:round;stroke-linejoin:round;stroke:var(--faint)}
+#ztrace .zsteps polyline{stroke-width:7}
+#ztrace .after{opacity:.17}
+#ztrace .target{stroke:var(--blue);opacity:.38}
+#ztrace .now,#ztrace .demo{stroke:var(--blue)}
+#ztrace circle{fill:var(--red)}
+#ztrace .past{stroke:var(--green);opacity:.23}
+#zresult{border-radius:12px;font-size:14px;padding:9px 12px;background:var(--paper);margin:7px 0 10px;min-height:60px}
+#zresult b{color:var(--blue);margin-right:4px}
+#zresult.retry{background:var(--soft)}
+#zresult.retry b{color:var(--red)}
+#zresult.passed{color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--surface))}
+#zresult.passed b{color:inherit}
+#ztrace .zbuttons{justify-content:flex-end;margin-bottom:8px;flex-wrap:wrap}
+#ztrace .zbuttons button{padding:9px 14px}
+#ztrace>small{font-size:11px;display:block}
+#ztrace>small a{text-decoration:underline}
+@media(max-width:420px),(max-height:680px){
+ #ztrace{padding:10px 12px}
+ #ztrace .ghost{padding:6px 4px;min-height:36px}
+ #ztrace .zsteps button{flex-basis:50px}
+ #ztrace strong{font-size:24px}
+ .zsteps:not([hidden]){margin:1px 0 7px}
+ #zresult{margin:3px 0 7px;padding:7px 9px;min-height:54px}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #ztrace{width:min(94vw,800px)}
+ #ztrace .zpaper{float:left;width:min(42%,65dvh);margin:0 16px 8px 0}
+ #ztrace .zsteps{float:right;width:54%}
+ #ztrace .zsub:has(#zshow){clear:right}
+ #zresult{overflow:hidden}
+ #ztrace>small{clear:both}
+}
 .zgame{max-width:670px}
 .zgame .track{height:10px}
 .zgame>.card{text-align:center;gap:20px;padding:24px}
@@ -812,4 +863,27 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
  .zhead .action{gap:7px;padding-inline:10px}
  .zgame .zopts button{font-size:19px}
  .starter .zstart{flex-direction:row-reverse}
+}
+#soundPrefs{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:8px 13px;gap:7px;min-height:40px}
+#soundPrefs:hover{background:var(--soft);border-color:var(--edge)}
+.speeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.speeds button{padding:10px 3px;font-size:15px}
+.speeds small,.soundTest small{display:block}
+.speeds button[aria-pressed=true]{color:var(--red);background:var(--soft);border-color:var(--red)}
+.soundTest{background:var(--paper);border-radius:14px;padding:15px}
+.soundTest b{font-size:20px;overflow-wrap:anywhere}
+.soundTest .ghost{margin:8px 0 0;padding-left:0}
+@media(max-width:1100px){
+ #soundPrefs span{display:none}
+ #soundPrefs{min-height:37px;width:37px;padding:7px;justify-content:center}
+}
+@media(max-width:420px){
+ #account{max-width:20vw}
+ header{right:10px}
+ .brand{gap:2px}
+}
+@media(max-width:355px){
+ #account span{display:none}
+ #account .ico{display:block}
+ #account{width:37px;justify-content:center}
 }

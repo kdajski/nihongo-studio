@@ -1,11 +1,11 @@
 // Coordenadas en longitud de arco para que la velocidad del lápiz no influya.
-function sample(path){
+function sample(path,count=10){
  const lengths=[0]
  for(let i=1;i<path.length;i++)lengths.push(lengths.at(-1)+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]))
- if(!lengths.at(-1))return Array(10).fill(path[0])
+ if(!lengths.at(-1))return Array(count).fill(path[0])
  let j=1
- return Array.from({length:10},(_,i)=>{
-  const d=lengths.at(-1)*(i/9)
+ return Array.from({length:count},(_,i)=>{
+  const d=lengths.at(-1)*(i/(count-1))
   while(j<path.length-1&&lengths[j]<d)j++
   const t=(d-lengths[j-1])/(lengths[j]-lengths[j-1]||1)
   return path[j].map((x,k)=>path[j-1][k]*(1-t)+x*t)
@@ -20,7 +20,7 @@ function normalizeDrawing(lines){
 const references=Object.entries(strokes).map(([k,lines])=>[k,normalizeDrawing(lines)])
 function recognize(paths){
  if(!paths.length)return []
- const ink=normalizeDrawing(paths.map(sample)),points=ink.flat()
+ const ink=normalizeDrawing(paths.map(path=>sample(path))),points=ink.flat()
  function distance(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2}
  function cloud(a,b){
   let cost=0

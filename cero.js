@@ -46,10 +46,10 @@ zeroAdd(8,'Cuenta hasta cinco','Toca cada número y cuenta en voz alta. Para cua
 zeroAdd(8,'Del seis al diez','Para siete y nueve usa nana y kyuu. Cuando oigas shichi o ku también pueden ser esos números.','ろく roku seis n6|なな nana siete n7|はち hachi ocho n8|きゅう kyuu nueve n9|じゅう juu diez n10')
 zeroAdd(8,'Del dibujo al kanji','Un kanji representa una idea. Imagina tres picos en 山 o un tronco y dos ramas en 木. Aquí aprendes una lectura de cada dibujo.','山 yama montaña fuji|川 kawa río river|木 ki árbol tree|火 hi fuego fire|水 mizu agua water')
 zeroAdd(9,'¿Quién es quién?','Watashi significa yo. Para hablar con alguien usa su nombre seguido de san. No añadas san a tu propio nombre.','わたし watashi yo me|ともだち tomodachi amigo friend|がくせい gakusei estudiante study|せんせい sensei profesor teacher|いしゃ isha médico doctor')
-zeroAdd(9,'Tu primera frase','Empieza por la persona. は aquí suena wa y marca de quién hablas. Después va su nombre o profesión. です (desu) hace la frase cortés.','わたしはアナです。 watashi_wa_Ana_desu soy_Ana me|わたしはがくせいです。 watashi_wa_gakusei_desu soy_estudiante study|ケンさんはせんせいです。 Ken_san_wa_sensei_desu Ken_es_profesor teacher|ユキさんはいしゃです。 Yuki_san_wa_isha_desu Yuki_es_médica doctor')
+zeroAdd(9,'Tu primera frase','Empieza por la persona. は aquí suena wa y marca de quién hablas. Después va su nombre o profesión. です (desu) hace la frase cortés.','わたしはゆきです。 watashi_wa_Yuki_desu soy_Yuki me|わたしはがくせいです。 watashi_wa_gakusei_desu soy_estudiante study|けんさんはせんせいです。 Ken_san_wa_sensei_desu Ken_es_profesor teacher|ゆきさんはいしゃです。 Yuki_san_wa_isha_desu Yuki_es_médica doctor')
 zeroAdd(9,'¿Y para preguntar?','Añade か (ka) al final de la frase para preguntar. Contesta con はい (sí) o いいえ (no). Usa じゃありません para negar.','がくせいですか。 gakusei_desu_ka ¿eres_estudiante? study|はい、がくせいです。 hai_gakusei_desu sí,_soy_estudiante ok|いいえ、がくせいじゃありません。 iie_gakusei_ja_arimasen no,_no_soy_estudiante no|せんせいですか。 sensei_desu_ka ¿eres_profesor? teacher')
-zeroAdd(9,'Mucho gusto','Sigue el orden de las tarjetas. Saluda, di tu nombre, cuenta algo de ti y termina con yoroshiku onegaishimasu para expresar que esperas llevarte bien.','はじめまして。 hajimemashite encantada_de_conocerte girl|アナです。 Ana_desu soy_Ana me|スペインからきました。 Supein_kara_kimashita vengo_de_España spain|よろしくおねがいします。 yoroshiku_onegaishimasu un_placer friends')
-zeroAdd(9,'Puerta al tema 1','Lee sin ayuda, reconoce los dos silabarios y termina presentándote. Si dudas, puedes volver a cualquier parada del mapa.','ねこ neko gato cat|カメラ kamera cámara camera|きって kitte sello stamp|シャツ shatsu camisa shirt|ありがとう arigatou gracias gift|なな nana siete n7|はじめまして。 hajimemashite encantada_de_conocerte girl|わたしはアナです。 watashi_wa_Ana_desu soy_Ana me|がくせいですか。 gakusei_desu_ka ¿eres_estudiante? study|はい、がくせいです。 hai_gakusei_desu sí,_soy_estudiante ok')
+zeroAdd(9,'Mucho gusto','Sigue el orden de las tarjetas. Saluda, di tu nombre, cuenta algo de ti y termina con yoroshiku onegaishimasu para expresar que esperas llevarte bien.','はじめまして。 hajimemashite encantada_de_conocerte girl|ゆきです。 Yuki_desu soy_Yuki me|おおさかからきました。 Oosaka_kara_kimashita vengo_de_Osaka town|よろしくおねがいします。 yoroshiku_onegaishimasu un_placer friends')
+zeroAdd(9,'Puerta al tema 1','Lee sin ayuda, reconoce el hiragana y termina presentándote. Si dudas, puedes volver a cualquier parada del mapa.','ねこ neko gato cat|かぎ kagi llave key|きって kitte sello stamp|みず mizu agua water|ありがとう arigatou gracias gift|なな nana siete n7|はじめまして。 hajimemashite encantada_de_conocerte girl|わたしはゆきです。 watashi_wa_Yuki_desu soy_Yuki me|がくせいですか。 gakusei_desu_ka ¿eres_estudiante? study|はい、がくせいです。 hai_gakusei_desu sí,_soy_estudiante ok')
 const zeroLast=zeroLevels.length
 function zeroQuestions(l){
  const {id,letters,words}=l
@@ -78,6 +78,15 @@ function zeroQuestions(l){
 }
 const zeroStars=n=>n===100?3:n>=90?2:n>=80?1:0
 const zeroPassed=l=>zeroStars(P.zero[l.id])>0
-const zeroNext=()=>zeroLevels.find(l=>!zeroPassed(l))
-const zeroErrors=()=>zeroLevels.filter(l=>Object.keys(P.zeroWrong).some(k=>k.startsWith(l.id+'-'))).flatMap(zeroQuestions).filter(q=>P.zeroWrong[q.key])
+// Las claves de progreso y los enlaces antiguos conservan su número original.
+const zeroPaths=[[],[]]
+for(const l of zeroLevels){
+ l.kata=l.area>=4&&l.area<=7
+ l.number=zeroPaths[+l.kata].push(l)
+}
+const zeroPath=(kata=false)=>zeroPaths[+kata]
+const zeroHome=kata=>kata?'cero/katakana':'cero'
+const zeroReviewLink=kata=>kata?'cero/repaso/katakana':'cero/repaso'
+const zeroNext=kata=>zeroPath(kata).find(l=>!zeroPassed(l))
+const zeroErrors=kata=>zeroPath(kata).filter(l=>Object.keys(P.zeroWrong).some(k=>k.startsWith(l.id+'-'))).flatMap(zeroQuestions).filter(q=>P.zeroWrong[q.key])
 const zeroPic=(w,id)=>dibujos.scene(w.pic,id,w.es||'','mini')

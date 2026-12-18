@@ -42,7 +42,7 @@ const page=(tag,title,sub)=>'<div class="page"><span class="micro">'+tag+'</span
 const section=(title,extra='')=>'<div class="section split"><h2>'+title+'</h2>'+extra+'</div>'
 const track=p=>'<div class="track"><i style="width:'+Math.min(100,p)+'%"></i></div>'
 const days=()=>{const d=new Date();return [d.getFullYear(),num(d.getMonth()+1),num(d.getDate())].join('-')}
-let P={zero:{},zeroWrong:{},seals:{},last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
+let P={kana:{},zero:{},zeroWrong:{},seals:{},last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
 let localOnly=location.protocol==='file:',notice,timer,S,saving=false,dirty=false,blocked=false
 try{Object.assign(P,JSON.parse(user?user.progress:localStorage.getItem('nihongo_guest_v2')||'{}'))}catch{blocked=true}
 function toast(msg){$('toast').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',4000)}
@@ -222,28 +222,66 @@ function listeningPrompt(c){
 }
 let speechId=0
 let player
+const voiceRates=[.8,1,1.2]
+let voiceRate=1,voiceMode='auto'
+try{
+ const rate=Number(localStorage.getItem('nihongo_speed'))
+ if(voiceRates.includes(rate))voiceRate=rate
+ const source=localStorage.getItem('nihongo_voice')
+ if(['web','device'].includes(source))voiceMode=source
+}catch{}
+const jpVoices=()=>window.speechSynthesis?.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')).sort((a,b)=>Number(b.localService)-Number(a.localService))||[]
+$('theme').insertAdjacentHTML('beforebegin','<button class="ghost" id="soundPrefs" aria-label="Audio, voz y velocidad" title="Voz y velocidad">'+icon('audio')+'<span>Audio</span></button>')
+$('soundPrefs').onclick=()=>{
+ stopSpeech()
+ const dlg=$('modal'),native=jpVoices().length>0
+ dlg.innerHTML='<div class="stack"><div class="split"><h2>Voz y velocidad</h2><button class="ghost" id="closeSound" aria-label="Cerrar">✕</button></div>'+
+  '<p>Escoge el ritmo para todo el curso. Lo recordaremos en este navegador.</p>'+
+  '<div class="speeds" role="group" aria-label="Velocidad">'+voiceRates.map((n,i)=>'<button data-rate="'+n+'" aria-pressed="'+(n===voiceRate)+'">'+['Pausada','Estudio','Ágil'][i]+'<small>'+String(n).replace('.',',')+'×</small></button>').join('')+'</div>'+
+  (native?'<label class="field">Voz japonesa<select id="chooseVoice"><option value="auto">Automática</option><option value="web">Voz de la web</option><option value="device">Voz del dispositivo</option></select></label>':'<p>Usamos el audio de la web. No necesitas instalar una voz japonesa.</p>')+
+  '<div class="soundTest"><b lang="ja">わたしはがくせいです。</b><small>Soy estudiante.</small><button id="sampleVoice" class="ghost">'+icon('audio')+' Probar el sonido</button></div><button id="saveSound" class="action full">Listo</button></div>'
+ function preview(){
+  try{localStorage.setItem('nihongo_speed',voiceRate);localStorage.setItem('nihongo_voice',voiceMode)}catch{}
+  speak('わたしはがくせいです。')
+ }
+ for(const button of dlg.querySelectorAll('[data-rate]'))button.onclick=()=>{
+  voiceRate=Number(button.dataset.rate)
+  for(const b of dlg.querySelectorAll('[data-rate]'))b.setAttribute('aria-pressed',String(b===button))
+  preview()
+ }
+ if(native){
+  $('chooseVoice').value=voiceMode
+  $('chooseVoice').onchange=e=>{voiceMode=e.target.value;preview()}
+ }
+ $('sampleVoice').onclick=preview
+ $('saveSound').onclick=$('closeSound').onclick=()=>dlg.close()
+ dlg.addEventListener('close',stopSpeech,{once:true})
+ dlg.showModal()
+}
 function stopSpeech(){
  speechId++;window.speechSynthesis?.cancel()
  if(player){player.onended=player.onerror=null;player.pause()}
 }
 function pronounce(text,rate,id,end,fail,index=0){
  const file=clips[text]
- const voices=window.speechSynthesis?.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')).sort((a,b)=>Number(b.localService)-Number(a.localService))||[]
+ const voices=jpVoices()
+ const speed=voiceRate*(rate<.8 ? .76 : 1)
  function recorded(){
   if(id!==speechId)return
   if(!file||!window.Audio)return fail()
   player??=new Audio()
-  player.src='voz/'+file+'.mp3'
-  player.playbackRate=Math.max(.6,rate/.86)
+  player.src='voz/'+file+'.mp3?v=2'
+  player.preservesPitch=true
+  player.playbackRate=speed
   player.onended=()=>{if(id===speechId)end()}
   player.onerror=()=>{if(id===speechId)fail()}
   player.play().catch(e=>{if(id===speechId&&e.name!=='AbortError')fail()})
  }
- if((!voices.length||location.hash.startsWith('#cero')||navigator.maxTouchPoints>0)&&file)return recorded()
+ const autoWeb=location.hash.startsWith('#cero')||navigator.maxTouchPoints>0||localOnly
+ if(file&&(!voices.length||voiceMode==='web'||voiceMode==='auto'&&autoWeb))return recorded()
  if(!voices.length||!window.SpeechSynthesisUtterance)return fail()
  const u=new SpeechSynthesisUtterance(text)
- u.lang='ja-JP';u.rate=rate;u.voice=voices[index%Math.min(2,voices.length)]
- if(index%2&&voices.length===1)u.pitch=1.14
+ u.lang='ja-JP';u.rate=Math.max(.46,.72*speed);u.voice=voices[index%Math.min(2,voices.length)]
  u.onerror=e=>{if(id===speechId&&!['canceled','interrupted'].includes(e.error))recorded()}
  u.onend=()=>{if(id===speechId)end()}
  speechSynthesis.speak(u)
@@ -255,7 +293,7 @@ function playTalk(c,rate){
   if(id!==speechId||!note.isConnected)return
   if(i>=c.dialog.length){note.textContent='Fin del diálogo. Puedes volver a escucharlo.';return}
   note.textContent='Habla '+(i%2?'B':'A')+' · '+(i+1)+' de '+c.dialog.length
-  pronounce(plain(c.dialog[i]),rate,id,()=>setTimeout(()=>play(i+1),220),()=>{note.textContent='No se pudo cargar el audio. Comprueba tu conexión o abre la transcripción.'},i)
+  pronounce(plain(c.dialog[i]),rate,id,()=>setTimeout(()=>play(i+1),430),()=>{note.textContent='No se pudo cargar el audio. Comprueba tu conexión o abre la transcripción.'},i)
  }
  play(0)
 }
@@ -771,12 +809,12 @@ function route(){
    ['¿Cómo preparo un examen por bloques?','Elige Mixto, Difícil o Redacción. Los dos últimos son de escritura y permiten quitar los dictados. En Simulacro elige una de las cinco franjas de temas. Cada ronda reparte las preguntas entre los cinco temas. Verás el resultado de cada uno al terminar.'],
    ['¿Cómo practico situaciones reales?','Busca Conversaciones simuladas en Práctica. Responde en tres turnos eligiendo opciones o escribiendo. En Comprensión auditiva puedes usar la transcripción si falta la voz japonesa.'],
    ['¿Cómo cambio los colores?','Pulsa la paleta de la parte superior, junto al perfil. Elige uno de los cinco estilos, incluido Yoru para estudiar de noche. Se recuerda en este navegador, también en modo invitado.'],
-   ['¿Puedo dibujar con el dedo?','En Kanji, elige Dibujar kanji como respuesta. Escribe la lectura y dibuja cada carácter en su cuadrícula. Toca una de las seis sugerencias para insertarla. En Escritura puedes practicar sin puntuación y ver el orden de los trazos.'],
+   ['¿Puedo dibujar con el dedo?','En Desde cero abre Letras y toca un signo. Sigue los trazos en orden, levanta el dedo entre ellos y repite solo los que fallen. El katakana tiene su propio mapa opcional. En Kanji, elige Dibujar kanji como respuesta. Escribe la lectura y dibuja cada carácter en su cuadrícula. Toca una de las seis sugerencias para insertarla. En Escritura puedes practicar sin puntuación y ver el orden de los trazos.'],
    ['¿Cómo escribo en japonés?','Con el conversor activo, escribe gakkou para がっこう y shashin para しゃしん. Para ん antes de una vocal usa un apóstrofo. Escribe ha para は, he para へ y wo para を. También puedes usar el teclado japonés de tu dispositivo.'],
    ['¿Qué cuenta como acierto?','El vocabulario español admite sinónimos de la lista por medio punto. En traducciones puedes aceptar tu propia variante tras consultar el modelo. En los simulacros se puntúan las soluciones registradas.'],
    ['¿Cómo funciona el repaso?','Los dos sentidos de cada tarjeta de kanji se guardan por separado. Tras un error vuelve en 10 minutos. Si aciertas, los intervalos son 1, 3, 7, 14, 30 y 60 días. Usa Pendientes para limitarte a las vencidas.'],
    ['¿Por qué hay once lecciones de kanji?','Los kanji tienen su propia numeración. Pulsa Sin números para excluir la lección 2 y practicar los 100 restantes. En palabras con varias lecturas se evalúa la que aparece en esta ficha.'],
-   ['¿Cómo funciona el audio?','Si el dispositivo no tiene voz japonesa, la web usa archivos de audio propios. En Desde cero y en pantallas táctiles se usan directamente. Voz sintetizada con Open JTalk y HTS Voice Mei, MMDAgent Project Team, Nagoya Institute of Technology (CC BY 3.0). El botón Lento reduce la velocidad. Los dictados admiten la frase en kana o la escritura del modelo.'],
+   ['¿Cómo funciona el audio?','Abre Audio en la barra superior para ajustar el ritmo y probar la voz. En modo automático, Desde cero y las pantallas táctiles utilizan el audio de la web, igual que los equipos sin voz japonesa. Voz sintetizada con Open JTalk y HTS Voice Mei, MMDAgent Project Team, Nagoya Institute of Technology (CC BY 3.0). El botón Lento reduce la velocidad. Los dictados admiten la frase en kana o la escritura del modelo.'],
    ['¿Dónde se guardan mis resultados?','Como invitado se guardan en este navegador. Al registrarte en la web se copian a tu cuenta. Iniciar sesión abre el historial de esa cuenta. Evita editar desde dos dispositivos a la vez.']
   ].map(([title,t])=>'<details class="card"><summary><strong>'+title+'</strong></summary><p>'+t+'</p></details>').join('')+'</div>'
  }

@@ -4,7 +4,8 @@ const {worker,studio}=getWorker()
 const script=studio.split('<script>')[1].split('</script>')[0]
 new Function(script)
 const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}')()
-const {zeroLevels,zeroQuestions,zeroStars}=new Function(script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars}')()
+const {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}=
+ new Function('P',script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}')({zero:Object.fromEntries(Array.from({length:19},(_,i)=>[i+1,100]))})
 const clips=require('./voz.json'),fs=require('node:fs')
 for(const id of new Set(Object.values(clips))){
  assert.match(id,/^[a-f0-9]{14}$/)
@@ -12,6 +13,29 @@ for(const id of new Set(Object.values(clips))){
 }
 const recorded=text=>assert.ok(clips[text],'Falta audio de '+text)
 assert.equal(zeroLevels.length,48)
+assert.equal(zeroPath().length,29)
+assert.equal(zeroPath(true).length,19)
+assert.equal(zeroNext().id,39)
+assert.equal(zeroNext().number,20)
+assert.equal(zeroNext(true).id,20)
+for(const l of zeroPath())for(const w of l.words)assert.doesNotMatch(w.jp,/[ァ-ヶ]/)
+for(const v of [...kanaRow(false),...kanaRow(true)]){
+ recorded(kanaVoice(v))
+ for(const jp of v.jp)assert.ok(kanaStrokes[jp],jp)
+}
+assert.equal(Object.keys(kanaStrokes).length,151)
+for(const [jp,model] of Object.entries(kanaStrokes)){
+ for(const [i,path] of model.entries()){
+  assert.equal(checkKanaStroke(model,i,path),'ok',jp)
+  const hand=path.map(([x,y],j)=>[x*.98+3+Math.sin(j)*.9,y*1.03-3+Math.sin(j*2.7)*.8])
+  assert.equal(checkKanaStroke(model,i,hand),'ok',jp)
+  assert.notEqual(checkKanaStroke(model,i,path.slice().reverse()),'ok',jp)
+  assert.notEqual(checkKanaStroke(model,i,[[0,0],[90,90],[20,85],[90,10],[55,55]]),'ok',jp)
+  for(const [j,l] of model.entries())if(i!==j)assert.notEqual(checkKanaStroke(model,i,l),'ok',jp)
+ }
+}
+assert.equal(checkKanaStroke(kanaStrokes['シ'],0,kanaStrokes['シ'][2]),'order')
+assert.equal(checkKanaStroke(kanaStrokes['シ'],2,kanaStrokes['シ'][2].slice().reverse()),'reverse')
 for(const script of [0,1]){
  const rows=zeroLevels.filter(l=>l.script===script&&l.letters.length)
  assert.equal(new Set(rows.slice(0,10).flatMap(l=>l.letters.map(v=>v.jp))).size,46)
@@ -218,11 +242,11 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,last:19,zero:{1:91},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
- for(const invalid of [{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
+ for(const invalid of [{kana:{'あ':1}},{kana:{x:true}},{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
   assert.equal((await send('/api/save',{...data,progress:{...progress,...invalid}})).status,400)
  }
  assert.equal((await send('/api/save',data)).status,200)
