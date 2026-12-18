@@ -19,7 +19,8 @@ function romaji(str,finish=true){
  while(s){
   if(/^([bcdfghjkmprstz])\1/.test(s)||/^tch/.test(s)){out+='っ';s=s.slice(1);continue}
   if(s==='nn'&&finish){out+='ん';break}
-  if(s==='nn'&&!finish){out+='ん';break}
+  if(s==='nn'&&!finish){out+='んn';break}
+  if(out.endsWith('ん')&&s[0]==='n'&&(finish&&s.length===1||/^n[^naiueoy']/.test(s))){s=s.slice(1);continue}
   if(/^n[^aiueoy']/.test(s)||finish&&s==='n'){out+='ん';s=s.slice(1);continue}
   const part=[3,2,1].map(n=>s.slice(0,n)).find(k=>syllables[k])
   out+=part?syllables[part]:s[0];s=s.slice(part?.length||1)

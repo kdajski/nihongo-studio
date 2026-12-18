@@ -28,7 +28,10 @@ assert.equal(schedule(null,1,0).due,86400000)
 assert.equal(schedule({step:5},0,0).due,600000)
 assert.equal(romaji('gakkou'),'がっこう')
 assert.equal(romaji('shashin'),'しゃしん')
-assert.equal(romaji('konnichiwa'),'こんにちわ')
+assert.equal(romaji('konnichiha'),'こんにちは')
+for(const [text,expected] of [['konnichiha','こんにちは'],['kanji','かんじ'],['shinnbun','しんぶん'],['gakkou','がっこう']]){
+ assert.equal(romaji([...text].reduce((s,c)=>romaji(s+c,false),'')),expected)
+}
 assert.equal(verbs.find(x=>x.values[0]==='いく').values[1],'いって')
 for(const x of kanji)for(const k of x.k)if(/[一-龠]/.test(k))assert.ok(strokes[k],k)
 for(const k of caracteres.map(x=>x.k))assert.ok(recognize(strokes[k]).includes(k),k)

@@ -45,7 +45,7 @@ function recognize(paths){
  }).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0])
 }
 const credit='<small>Trazos adaptados de <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></small>'
-function handwriting(target,free=false){
+function handwriting(target,free=false,pattern=''){
  const zone=$('drawing')
  zone.innerHTML='<div class="inklayout"><div><canvas id="ink" width="600" height="600" aria-label="Dibuja un kanji por vez"></canvas><div class="split"><button type="button" class="smallbtn" id="undo">Deshacer</button><small id="strokeN"></small><button type="button" id="clear" class="smallbtn">Borrar</button></div></div><div class="stack"><div><h3>Escribe un kanji</h3><p class="soft">Usa el dedo, el ratón o el lápiz. Levántalo entre trazos y elige una sugerencia.</p></div><div class="candidates" id="candidates" aria-live="polite"></div><small>Si no lo reconoce, corrige el último trazo o escríbelo con el teclado. Para compuestos añade un carácter cada vez.</small>'+credit+'</div></div>'
  const cv=$('ink'),ctx=cv.getContext('2d'),lines=[]
@@ -68,8 +68,9 @@ function handwriting(target,free=false){
    const b=document.createElement('button');b.type='button';b.textContent=k
    b.onclick=()=>{
     if(target.readOnly)return
-    target.setRangeText(k,target.selectionStart,target.selectionEnd,'end')
-    target.dispatchEvent(new Event('input',{bubbles:true}))
+    const kanaBetween=pattern[target.selectionStart+1]||''
+    target.setRangeText(k+(/[ぁ-ん]/.test(kanaBetween)?kanaBetween:''),target.selectionStart,target.selectionEnd,'end')
+    if(!free)target.dispatchEvent(new Event('input',{bubbles:true}))
     lines.length=0;update()
     if(free)showModel(k)
    }
