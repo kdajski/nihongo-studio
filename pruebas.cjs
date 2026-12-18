@@ -6,23 +6,37 @@ new Function(script)
 const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}')()
 const {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}=
  new Function('P',script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}')({zero:Object.fromEntries(Array.from({length:19},(_,i)=>[i+1,100]))})
-const {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark}=new Function(script.split('const art=')[0]+';return {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark}')()
+const {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark,missionProgress,recoverPath}=new Function(script.split('const art=')[0]+';return {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark,missionProgress,recoverPath}')()
 assert.deepEqual(activityGroups.flatMap(([,modes])=>modes).sort(),drills.map(([m])=>m).sort())
-const routeState={path:{},seals:{}}
+const routeState={path:{},seals:{},seen:{1:true}}
+const prior={path:{},seals:{},recent:[[pool.order[0].key,1],[pool.talk[0].key,.5],[pool.read[0].key,0]]}
+recoverPath(prior)
+assert.equal(missionProgress(1,prior).stars,1)
 for(const {unit} of lessons){
  const steps=lessonSteps(unit,routeState)
- assert.equal(steps.length,4)
+ assert.deepEqual(steps.map(t=>t.mode),activityGroups.flatMap(([,modes])=>modes).filter(m=>['mix','exam'].includes(m)||!['count','kanji'].includes(m)&&pool[m].some(c=>c.unit===unit)))
+ assert.equal(missionProgress(unit,routeState).stars,0)
  for(const s of steps){
-  assert.ok(s.cards.length>=2)
-  for(const c of s.cards.slice(0,3)){
-   assert.equal(c.unit,unit)
-   if(c.m==='visual')routeState.seals[c.key]=true
-   else addPathMark(routeState,c)
-  }
+  assert.ok(s.cards.length>=2,s.mode+' '+unit)
+  assert.ok(!missionProgress(unit,routeState).complete)
+  const [a,b]=s.cards
+  const get=()=>lessonSteps(unit,routeState).find(t=>t.mode===s.mode)
+  addPathMark(routeState,a,s.mode)
+  addPathMark(routeState,a,s.mode)
+  assert.equal(get().n,1)
+  assert.ok(get().missing.some(c=>c.key===b.key)&&get().missing.every(c=>c.key!==a.key))
+  addPathMark(routeState,b,s.mode)
+  assert.equal(get().n,2)
+  if(s.cards[2])addPathMark(routeState,s.cards[2],s.mode)
  }
- assert.equal(lessonSteps(unit,routeState).reduce((n,s)=>n+s.n,0),8)
+ const end=missionProgress(unit,routeState)
+ assert.ok(end.complete&&!end.next)
+ assert.equal(end.stars,steps.length*2)
 }
-assert.equal(Object.keys(routeState.path).length,150)
+const other={path:{},seals:{}}
+for(const c of [pool.kanji[0],pool.count[0],pool.vocab[0],pool.vocab[1],pool.translation[0],pool.translation[1]])addPathMark(other,c)
+assert.equal(missionProgress(1,other).stars,2)
+assert.equal(missionProgress(2,other).stars,0)
 for(const c of byID.values()){
  for(const multi of [true,false]){
   const instruction=taskText(c,multi)

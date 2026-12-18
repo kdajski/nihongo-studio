@@ -157,6 +157,15 @@ const pool={
  verb:verbs.flatMap(({unit,g,values},i)=>forms.map((form,j)=>({m:'verb',unit,key:'verb'+i+'-'+j,form:j,q:values[j===4?0:4],prompt:'Grupo '+g+' · '+form,answer:[values[j]],audio:values[j],jp:true,detail:values[0]+' → '+values[j],tip:forms.map((f,k)=>f+'  '+values[k]).join('   ·   ')}))),
  count:counting.flatMap(([label,seq],i)=>seq.split(' ').map((h,j)=>({m:'count',unit:i+1,key:'count'+i+'-'+j,q:(j+1)+label.split(' ').at(-1),prompt:label+' · Escribe la lectura',answer:[h],jp:true,audio:primary(h),detail:label+' · '+(j+1)+' → '+h})))
 }
+// Otro hueco sobre frases del temario para los tres temas que solo tenían una partícula.
+for(const [id,particle,tip] of [
+ ['3-0','は','は presenta el banco como tema. Después se indica dónde está.'],
+ ['8-1','は','は marca el libro que vamos a describir. La negación va en el adjetivo.'],
+ ['25-2','に','に señala el destino de 着く, llegar. La condición se forma después con 着いたら.']
+]){
+ const sentence=sentences.find(e=>e.id===id)
+ pool.part.push(phraseCard({...sentence,jp:bare(sentence.jp).replace(particle,'['+particle+']'),tip},'part'))
+}
 const byID=new Map(Object.values(pool).flat().map(x=>[x.key,x]))
 // Admite combinar los kanji del modelo con sus lecturas en una misma respuesta.
 function withReadings(text,model){

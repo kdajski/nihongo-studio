@@ -947,3 +947,65 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
  .memory #flip{min-height:265px;padding:16px 10px}
  .memory .ratings button{padding-inline:6px}
 }
+.missionMeter{display:grid;align-items:center;gap:7px;width:100%;font-size:14px;color:var(--green)}
+a.missionMeter{grid-template-columns:auto minmax(30px,1fr) auto;gap:15px;margin-top:15px;padding:13px 17px}
+.missionMeter span,.starTotal,.missionStars,.missionTile button,.routeCard h2{display:flex;align-items:center;gap:6px}
+.missionMeter span:last-child{color:var(--red)}
+.missionMeter .ico{width:17px}
+.missionMeter .track{margin:0;width:100%}
+.missionMeter .track i,.winner .track i{background:var(--green)}
+.missionMeter .meterLabel{font-weight:650}
+.routeCard .track{margin:10px 0}
+.routeCard h2 .mini{width:54px;height:54px;border-radius:50%}
+.routeCard.winner{border-color:var(--green);background:linear-gradient(110deg,var(--surface),var(--sand))}
+.starTotal{color:var(--ochre);background:var(--sand);padding:4px 10px;border-radius:20px;white-space:nowrap;font-size:15px}
+.starTotal .ico,.earned .ico,.meterLabel .ico{fill:#ffce5c}
+.starTotal .ico,.earned .ico{color:var(--ochre)}
+.pathLine{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pathLine button{min-width:0}
+.pathLine::before{left:10%;right:10%}
+.missionBoard>label{justify-content:flex-end;color:var(--faint);font-size:15px}
+.missionBoard:has(input:checked) .missionTile.solved,.missionBoard:has(input:checked) .missionGroup:not(:has(.missionTile:not(.solved))){display:none}
+.missionTile{display:flex;flex-direction:column;gap:9px;padding:16px}
+.missionTile>.split:first-child small{font-weight:700}
+.missionStars{gap:4px;color:var(--faint)}
+.missionStars .ico{width:24px;height:24px;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .missionResult .earned,.winner h2 .mini{animation:winStar .4s ease-out}
+ .missionResult .earned:nth-child(2){animation-delay:.1s}
+ @keyframes winStar{0%{transform:scale(.6) rotate(-18deg)}65%{transform:scale(1.25) rotate(5deg)}100%{transform:none}}
+}
+.missionTile.solved{border-color:var(--green);background:color-mix(in srgb,var(--green) 5%,var(--surface))}
+.missionTile.solved small:first-of-type,.missionTile.solved button{color:var(--green)}
+.missionArt{display:grid;place-items:center}
+.missionArt .ill{width:auto;height:88px;max-width:100%;border-radius:15px}
+.missionTile strong{display:block;font-size:17px}
+.missionTile small{display:block}
+.missionTile details{margin-bottom:5px;font-size:14px}
+.missionTile summary{color:var(--blue)}
+.missionTile .sample{display:block;background:var(--paper);color:var(--green);padding:9px;border-radius:9px;margin-top:6px}
+.missionTile>.split:last-child{margin-top:auto;flex-wrap:wrap;gap:6px}
+.missionTile button{color:var(--red);justify-content:center;padding:9px 16px}
+.missionTile:not(.solved) button{background:var(--soft);border-color:var(--edge)}
+.missionTile .ghost{font-size:14px;padding:8px}
+.missionResult{justify-content:center;flex-wrap:wrap;margin:13px 0;gap:10px;padding:12px;border-radius:14px;color:var(--green);background:var(--paper)}
+@media(max-width:600px){
+ a.missionMeter{grid-template-columns:1fr auto;gap:6px;padding:10px 11px;font-size:13px}
+ a.missionMeter .track{grid-row:2;grid-column:1/-1}
+ .routeCard .micro{letter-spacing:0;font-size:10px}
+ .starTotal{padding:4px 7px;font-size:13px}
+ .pathLine button{font-size:clamp(10px,2.9vw,14px)}
+ .pathLine button span{letter-spacing:-.25px}
+ .pathLine .mini{width:min(12vw,55px);height:min(12vw,55px)}
+ .pathLine::before{top:min(6vw,27px)}
+ .missionTile{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:8px 12px}
+ .missionTile>.split,.missionTile details{grid-column:1/-1}
+ .missionArt .ill{height:auto;max-height:76px}
+ .missionTile details{margin:0}
+ .missionTile button{min-height:44px}
+}
+@media(max-width:365px){
+ .pathLine{margin-inline:-9px}
+ .pathLine button span{letter-spacing:-.5px}
+ .missionTile{grid-template-columns:80px minmax(0,1fr)}
+}

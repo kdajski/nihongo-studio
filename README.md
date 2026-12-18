@@ -20,7 +20,11 @@ El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji
 
 ## Ejercicios
 
-En [Tipos de ejercicios](https://nihongo-studio.konraddajski.workers.dev/#ejercicios) hay 19 modalidades agrupadas por destreza, con ilustraciones y ejemplos. En [Ejercicios por tema](https://nihongo-studio.konraddajski.workers.dev/#ejercicios/temas) cada una de las 25 lecciones incluye sus actividades disponibles, un reto de sellos y una ruta opcional. Para completar la ruta, acierta dos ejercicios distintos de vocabulario, dos de dibujos, dos de ordenar y dos de traducción al japonés. Los aciertos también cuentan fuera de la ruta. Los kanji y los contadores usan sus propias categorías.
+En [Tipos de ejercicios](https://nihongo-studio.konraddajski.workers.dev/#ejercicios) hay 19 modalidades agrupadas por destreza, con ilustraciones y ejemplos. En [Ejercicios por tema](https://nihongo-studio.konraddajski.workers.dev/#ejercicios/temas) cada una de las 25 lecciones incluye sus misiones y un reto de sellos opcional.
+
+En [Temario](https://nihongo-studio.konraddajski.workers.dev/#curso) pulsa «Ver misiones». Acierta dos preguntas distintas por modalidad para completar un tema. Cada misión muestra sus dos estrellas. Puedes filtrar las pendientes y retomarlas donde las dejaste. Los errores y los aciertos parciales no quitan estrellas. La práctica mixta y el simulacro suman estrellas propias y también cuentan para el tipo de pregunta que hayas resuelto. Las lecciones de kanji y los contadores usan sus propias categorías. Puedes abrir los temas en cualquier orden.
+
+El progreso se calcula con las estrellas, los sellos y los aciertos que se conservan en el historial reciente. Las antiguas marcas manuales se muestran como «Leído» hasta ganar todas las estrellas.
 
 En [Tarjetas Anki](https://nihongo-studio.konraddajski.workers.dev/#kanji/0/anki) puedes recordar la lectura y el significado de un kanji o partir del español y dibujar antes de girar la tarjeta. «Otra vez» programa el repaso en 10 minutos. «La sabía» usa los intervalos de 1, 3, 7, 14, 30 y 60 días. Los dos sentidos se registran por separado.
 
