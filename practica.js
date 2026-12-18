@@ -115,7 +115,7 @@ function phraseCard(e,m,rev=false){
  q:m==='audio'?'':m==='translation'?(rev?e.es:e.jp):m==='talk'?e.ask:blank,
  prompt:{gap:'Completa el hueco',part:'Elige la partícula',audio:'Escribe la frase que escuchas',translation:rev?'Traduce al japonés':'Traduce al español',talk:'Responde en japonés'}[m],
  hint:['gap','part','talk'].includes(m)?e.es:'',audio:plain(e.jp),answer:[es?e.es:[...new Set([plain(a),kana(a)])].join('/')],
- detail:plain(e.jp)+' · '+e.es,tip:lessons[e.unit-1].explain,jp:!es,review:['translation','talk'].includes(m)}
+ detail:plain(e.jp)+' · '+e.es,tip:e.tip||lessons[e.unit-1].explain,jp:!es,review:['translation','talk'].includes(m)}
 }
 const particles=['は','が','に','で','を','と','の','も','まで','から','より','へ']
 const pool={

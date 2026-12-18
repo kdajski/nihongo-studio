@@ -110,3 +110,61 @@ Condiciones y concesiones|〜たら・〜ても|Añade ら a la forma た para e
  }
  return out
 },[])
+
+// El orden de los primeros ejemplos se mantiene para conservar los identificadores de progreso.
+const extraExamples=`
+私(わたし)は日本語(にほんご)[の]先生(せんせい)です。|Soy profesor de japonés.|の enlaza la asignatura con la profesión.
+お名前(なまえ)は？|[マリア]です。|Soy María.
+これ[も]私(わたし)の本(ほん)です。|Este también es mi libro.|も añade un objeto al que ya se ha mencionado.
+それは誰(だれ)の傘(かさ)ですか。|[田中(たなか)さんの]です。|Es de Tanaka.
+ここは日本語(にほんご)[の]教室(きょうしつ)です。|Esta es el aula de japonés.|の indica para qué asignatura se usa el aula.
+それはいくらですか。|[千円(せんえん)]です。|Son mil yenes.
+図書館(としょかん)は九時(くじ)[から]です。|La biblioteca abre a partir de las nueve.|から indica la hora a la que comienza un servicio.
+何時(なんじ)に寝(ね)ますか。|十一時(じゅういちじ)に[寝(ね)ます]。|Me acuesto a las once.
+日曜日(にちようび)に友達(ともだち)[と]海(うみ)へ行(い)きます。|El domingo iré al mar con un amigo.|と indica con quién vas.
+いつ日本(にほん)へ行(い)きますか。|[来月(らいげつ)]行(い)きます。|Iré el mes que viene.
+毎朝(まいあさ)お茶(ちゃ)[を]飲(の)みます。|Bebo té cada mañana.|El té es lo que bebes y se marca con を.
+どこで昼(ひる)ごはんを食(た)べますか。|[食堂(しょくどう)]で食(た)べます。|Como en el comedor.
+日本語(にほんご)[で]手紙(てがみ)を書(か)きました。|Escribí una carta en japonés.|で señala el idioma que usaste para escribir.
+誰(だれ)に本(ほん)をあげましたか。|[友達(ともだち)]にあげました。|Se lo di a un amigo.
+北海道(ほっかいどう)[の]冬(ふゆ)は寒(さむ)いです。|El invierno de Hokkaido es frío.|La zona a la que se refiere 冬 va antes de の.
+その部屋(へや)はどうですか。|とても[静(しず)か]です。|Es muy tranquila.
+妹(いもうと)は歌(うた)[が]上手(じょうず)です。|Mi hermana pequeña canta bien.|が señala la actividad en la que destaca.
+どうして行(い)きませんか。|忙(いそが)しい[から]です。|Porque estoy ocupado.
+箱(はこ)[の]中(なか)に写真(しゃしん)があります。|Hay una foto dentro de la caja.|Una posición se expresa con el objeto de referencia, の y la palabra de lugar.
+庭(にわ)に何(なに)がいますか。|[犬(いぬ)]がいます。|Hay un perro.
+机(つくえ)の上(うえ)[に]本(ほん)が三冊(さんさつ)あります。|Hay tres libros en el escritorio.|に indica la ubicación de los libros. 冊 es el contador de libros.
+りんごをいくつ買(か)いましたか。|[四(よっ)つ]買(か)いました。|Compré cuatro.
+電車(でんしゃ)はバス[より]速(はや)いです。|El tren es más rápido que el autobús.|El autobús es la referencia de la comparación y lleva より.
+昨日(きのう)の試験(しけん)はどうでしたか。|[簡単(かんたん)でした]。|Fue fácil.
+友達(ともだち)と映画(えいが)を見(み)[に]行(い)きます。|Voy a ver una película con un amigo.|見 es la raíz de 見ます. に introduce el propósito del desplazamiento.
+何(なに)が欲(ほ)しいですか。|[自転車(じてんしゃ)]が欲(ほ)しいです。|Quiero una bicicleta.
+ここ[で]少(すこ)し待(ま)ってください。|Espera aquí un momento, por favor.|で sitúa la acción de esperar.
+窓(まど)を閉(し)めましょうか。|はい、[お願(ねが)いします]。|Sí, por favor.
+この部屋(へや)[で]食(た)べてもいいですか。|¿Se puede comer en esta habitación?|で marca el sitio donde se realiza la acción.
+田中(たなか)さんを知(し)っていますか。|いいえ、[知(し)りません]。|No, no lo conozco.
+電車(でんしゃ)[に]乗(の)って、駅(えき)で降(お)りました。|Subí al tren y me bajé en la estación.|El transporte al que subes con 乗る lleva に.
+何(なに)をしてから寝(ね)ますか。|歯(は)を[磨(みが)いて]から寝(ね)ます。|Me acuesto después de lavarme los dientes.
+明日(あした)は七時(しちじ)[に]起(お)きなければなりません。|Mañana tengo que levantarme a las siete.|に acompaña una hora concreta, incluso cuando la acción es obligatoria.
+お金(かね)を払(はら)わなければなりませんか。|いいえ、[払(はら)わなくても]いいです。|No, no hace falta pagar.
+食事(しょくじ)の前(まえ)に手(て)[を]洗(あら)います。|Me lavo las manos antes de comer.|El objeto de 洗います se indica con を.
+車(くるま)を運転(うんてん)することができますか。|はい、[できます]。|Sí, puedo.
+日曜日(にちようび)は家(いえ)[で]掃除(そうじ)したり、洗濯(せんたく)したりします。|El domingo hago cosas en casa como limpiar y lavar la ropa.|で sitúa las actividades que se enumeran con たり.
+富士山(ふじさん)に登(のぼ)ったことがありますか。|いいえ、[一度(いちど)も]ありません。|No, ni una sola vez.
+昨日(きのう)は友達(ともだち)[と]遊(あそ)んだ。|Ayer salí a divertirme con un amigo.|と mantiene su función de compañía en el registro informal.
+明日(あした)も来(く)る？|ううん、[来(こ)ない]。|No, no voy a venir.
+来週(らいしゅう)は忙(いそが)しい[と]思(おも)います。|Creo que la semana que viene estaré ocupado.|と marca el contenido de lo que piensas.
+明日(あした)は晴(は)れるでしょうか。|たぶん[晴(は)れる]と思(おも)います。|Creo que probablemente hará buen tiempo.
+母(はは)[が]作(つく)った料理(りょうり)はおいしいです。|La comida que hizo mi madre está deliciosa.|母 es el sujeto de la frase que describe 料理.
+どの人(ひと)がお兄(にい)さんですか。|帽子(ぼうし)を[かぶっている]人(ひと)です。|Es la persona que lleva sombrero.
+この道(みち)を行(い)く[と]、海(うみ)が見(み)えます。|Si sigues este camino, verás el mar.|と introduce el resultado previsible de tomar ese camino.
+いつ音楽(おんがく)を聞(き)きますか。|[暇(ひま)な]とき、聞(き)きます。|Escucho música cuando tengo tiempo libre.
+先生(せんせい)[が]駅(えき)まで送(おく)ってくれました。|El profesor me acompañó hasta la estación.|El profesor es el sujeto que hace el favor con くれました.
+誰(だれ)に日本語(にほんご)を教(おし)えてもらいましたか。|[兄(あに)]に教(おし)えてもらいました。|Me enseñó mi hermano mayor.
+雨(あめ)[が]降(ふ)ったら、家(いえ)で勉強(べんきょう)します。|Si llueve, estudiaré en casa.|En 雨が降る, 雨 es el sujeto del verbo 降る.
+高(たか)くても買(か)いますか。|いいえ、[安(やす)かったら]買(か)います。|No, lo compraré si es barato.
+`.trim().split('\n')
+extraExamples.forEach((s,i)=>{
+ const [a,b,c]=s.split('|')
+ lessons[Math.floor(i/2)].examples.push(i%2?{ask:a,jp:b,es:c}:{jp:a,es:b,tip:c})
+})

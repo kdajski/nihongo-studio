@@ -6,7 +6,9 @@ new Function(script)
 const {lessons,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs}=new Function(script.split('const art=')[0]+';return {lessons,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs}')()
 assert.equal(lessons.length,25)
 for(const l of lessons){
- assert.equal(l.examples.length,3)
+ assert.equal(l.examples.length,5)
+ assert.ok(pool.part.some(x=>x.unit===l.unit))
+ assert.equal(pool.talk.filter(x=>x.unit===l.unit).length,2)
  assert.ok(l.title&&l.explain&&l.pattern&&l.note&&l.examples[2].ask)
  assert.ok(vocab.filter(x=>x.unit===l.unit).length>=6)
 }
