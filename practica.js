@@ -168,15 +168,18 @@ function grade(card,inputs){
 function choices(card,subset){
  if(card.options)return shuffle(card.options)
  const format=x=>x.answer.map(primary).join(' · ')
- const answers=[format(card)],used=new Set(card.answer[0].split('/'))
+ // Compara las opciones igual que el corrector, también cuando se omiten tildes.
+ const variants=x=>[...x.answer[0].split('/'),...(x.syn||[])].map(norm)
+ const answers=[format(card)],used=new Set(variants(card))
  const add=x=>{if(answers.length<6&&!answers.includes(x))answers.push(x)}
  if(card.m==='part'){shuffle(particles).forEach(add);return shuffle(answers)}
  for(const x of [...shuffle(subset),...shuffle(pool[card.m])]){
   if(answers.length===6)break
   if(x.m!==card.m||x.rev!==card.rev||card.q===x.q||card.m==='verb'&&x.form!==card.form||card.m==='count'&&x.unit!==card.unit)continue
   if(x.m==='kanji'&&!!x.compound!==!!card.compound)continue
-  if(x.m==='vocab'&&x.syn?.includes(primary(card.answer[0])))continue
-  if(x.answer[0].split('/').some(v=>used.has(v))||card.syn?.includes(primary(x.answer[0])))continue
+  const values=variants(x)
+  if(values.some(v=>used.has(v)))continue
+  for(const v of values)used.add(v)
   add(format(x))
  }
  return shuffle(answers)

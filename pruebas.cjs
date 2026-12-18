@@ -111,6 +111,9 @@ for(const x of byID.values()){
   assert.equal(opts.filter(v=>grade(x,v.split(' · '))===1).length,1,x.key)
  }
 }
+const yes=pool.vocab.find(x=>x.q==='はい'),condition=pool.vocab.find(x=>x.q==='もし')
+assert.ok(!choices(yes,[condition]).includes('si'))
+assert.ok(!choices(condition,[yes]).includes('sí'))
 assert.equal(grade(pool.vocab.find(x=>x.q==='せんせい'),['docente']),.5)
 assert.deepEqual(compareAnswer('まって','まて').expected,['ま','っ','て'])
 assert.equal(grade(byID.get('audio1-00'),['私はがくせいです']),1)
