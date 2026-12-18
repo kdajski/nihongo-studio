@@ -887,3 +887,63 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
  #account .ico{display:block}
  #account{width:37px;justify-content:center}
 }
+.activityTabs a{flex:1;font-size:clamp(13px,1.8vw,17px);text-align:center}
+.topicTools{margin-bottom:14px}
+.topicGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.exerciseTiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,288px),1fr))}
+.exerciseTile,.topicPick,.quickAnki{display:grid;grid-template-columns:76px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:14px}
+.exerciseTile:hover,.topicPick:hover,.quickAnki:hover{border-color:var(--red);box-shadow:0 4px 0 var(--edge)}
+.exerciseTile .mini,.topicPick .mini,.quickAnki .mini{display:block;width:100%;height:auto;border-radius:12px}
+.exerciseTile small,.topicPick small,.quickAnki small{display:block;font-weight:450;margin-top:3px;line-height:1.4}
+.exerciseTile .ico,.topicPick .ico{color:var(--red);width:18px}
+.exerciseTile .sample{grid-column:1/-1;color:var(--green);background:var(--paper);font-size:14px;padding:9px 11px;border-radius:10px;align-self:stretch}
+.topicPick strong{display:block;font-size:17px}
+.exerciseTile .previewScene{grid-column:1/-1;width:min(100%,235px);margin:auto}
+.exerciseTile:has(.previewScene){grid-template-columns:1fr 18px}
+.topicPick small:first-child{color:var(--red);font-weight:700}
+.routeCard{margin:8px 0 20px;position:relative;background:linear-gradient(112deg,var(--surface) 36%,var(--warm))}
+.routeCard h2{margin:8px 0 2px}
+.routeCard>.split b{color:var(--green)}
+.pathLine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;isolation:isolate;margin:16px 0}
+.pathLine::before{content:"";position:absolute;z-index:-1;left:12%;right:12%;top:36px;border-top:3px dashed var(--edge)}
+.pathLine button{background:transparent;display:flex;flex-direction:column;gap:3px;border:0;box-shadow:none;padding:0 2px;white-space:normal}
+.pathLine .mini{border-radius:50%;width:74px;height:74px;background:var(--surface);border:3px solid var(--line);margin:0 auto 5px}
+.pathLine button:hover .mini,.upNext .mini{border-color:var(--red)}
+.pathLine .upNext span{color:var(--red)}
+.pathLine .solved .mini{border-color:var(--green)}
+.pathLine .solved small{color:var(--green);font-weight:700}
+.quickAnki{width:100%;margin-bottom:18px;text-align:left;border-radius:17px;background:var(--sand);color:var(--ink);font-size:18px}
+.quickAnki[aria-pressed=true]{border-color:var(--red);box-shadow:0 2px 0 var(--red)}
+.pickGroup:has(#dir){scroll-margin-top:95px}
+@media(min-width:701px){.pickGroup:has(#method)>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.memory #flip{min-height:320px;flex-direction:column;justify-content:space-around;gap:14px;width:100%;border-radius:18px;white-space:normal;background:var(--paper);border:2px dashed var(--edge);padding:24px}
+.memory #flip strong,.memory #back>strong{font-size:clamp(33px,6vw,54px);line-height:1.3;overflow-wrap:anywhere}
+.memory #flip strong[lang],.memory #back>strong{font-size:clamp(54px,9vw,88px);font-weight:500}
+.memory #flip .reveal{color:var(--red);display:flex;align-items:center;gap:9px}
+.memory #back{justify-items:center;gap:10px}
+.memory #back b{font-size:24px}
+.memory #back .mini{width:122px;max-height:110px;border-radius:16px}
+.memory .ratings{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:12px;margin-top:13px}
+.memory .ratings button,.memory #flip:not([hidden]){display:flex;align-items:center}
+.memory .ratings button{flex-direction:column;justify-content:center;gap:3px}
+.memory .ratings small{color:inherit;font-weight:450}
+.memory #pen{margin-top:14px}
+.memory #compareInk{margin-top:15px}
+.taskText{color:var(--ink);font-weight:650;max-width:48ch;line-height:1.55;text-wrap:pretty}
+.verbGuide{background:var(--paper);color:var(--blue);font-weight:650;padding:9px 14px;border-radius:12px;line-height:1.55}
+.verbGuide span{display:block;font-weight:400;color:var(--faint)}
+.credits{text-align:left;font-size:14px;line-height:1.6}
+.credits a{text-decoration:underline}
+@media(max-width:600px){
+ .routeCard{padding:14px}
+ .routeCard .micro{font-size:11px;letter-spacing:.04em}
+ .routeCard .row{gap:7px}
+ .routeCard .row a,.routeCard .row button{flex-grow:1;font-size:14px}
+ .pathLine button{font-size:clamp(11px,3.3vw,14px)}
+ .pathLine small{font-size:12px}
+ .pathLine .mini{width:min(14vw,62px);height:min(14vw,62px)}
+ .pathLine::before{top:min(7vw,31px)}
+ .exerciseTile,.topicPick,.quickAnki{grid-template-columns:62px minmax(0,1fr) 18px;gap:9px;padding:12px}
+ .memory #flip{min-height:265px;padding:16px 10px}
+ .memory .ratings button{padding-inline:6px}
+}

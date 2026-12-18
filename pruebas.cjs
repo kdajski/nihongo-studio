@@ -6,12 +6,45 @@ new Function(script)
 const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}')()
 const {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}=
  new Function('P',script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}')({zero:Object.fromEntries(Array.from({length:19},(_,i)=>[i+1,100]))})
+const {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark}=new Function(script.split('const art=')[0]+';return {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark}')()
+assert.deepEqual(activityGroups.flatMap(([,modes])=>modes).sort(),drills.map(([m])=>m).sort())
+const routeState={path:{},seals:{}}
+for(const {unit} of lessons){
+ const steps=lessonSteps(unit,routeState)
+ assert.equal(steps.length,4)
+ for(const s of steps){
+  assert.ok(s.cards.length>=2)
+  for(const c of s.cards.slice(0,3)){
+   assert.equal(c.unit,unit)
+   if(c.m==='visual')routeState.seals[c.key]=true
+   else addPathMark(routeState,c)
+  }
+ }
+ assert.equal(lessonSteps(unit,routeState).reduce((n,s)=>n+s.n,0),8)
+}
+assert.equal(Object.keys(routeState.path).length,150)
+for(const c of byID.values()){
+ for(const multi of [true,false]){
+  const instruction=taskText(c,multi)
+  assert.ok(instruction.length>24&&!/undefined|null/.test(instruction),c.key+' · '+instruction)
+  if(c.m==='verb'){
+   assert.ok(instruction.includes(c.q)&&instruction.includes(multi?'Elige':'Escribe'))
+   assert.doesNotMatch(verbGuide(c,true),/Ejemplo/)
+  }
+ }
+}
+assert.match(taskText(pool.verb.find(c=>c.q==='いきます'&&c.form===1),false),/いきます.*«ir».*forma て.*Escribe/)
 const clips=require('./voz.json'),fs=require('node:fs')
 for(const id of new Set(Object.values(clips))){
  assert.match(id,/^[a-f0-9]{14}$/)
  assert.ok(fs.statSync(__dirname+'/voz/'+id+'.mp3').size>500)
 }
 const recorded=text=>assert.ok(clips[text],'Falta audio de '+text)
+for(const [text,stem] of Object.entries(clips)){
+ if(text.startsWith('A|'))assert.notEqual(stem,clips['B|'+text.slice(2)])
+}
+const kanaIDs=new Set(zeroLevels.flatMap(l=>l.letters.map(v=>clips[v.jp])))
+assert.equal(kanaIDs.size,104)
 assert.equal(zeroLevels.length,48)
 assert.equal(zeroPath().length,29)
 assert.equal(zeroPath(true).length,19)
@@ -57,11 +90,21 @@ assert.deepEqual([79,80,89,90,99,100].map(zeroStars),[0,1,1,2,2,3])
 for(const c of byID.values()){
  if(c.audio)recorded(c.audio)
  if(c.context)recorded(c.context)
- for(const line of c.dialog||[])recorded(plain(line))
+ for(const [i,line] of (c.dialog||[]).entries()){
+  recorded(plain(line))
+  recorded((i%2?'B|':'A|')+plain(line))
+ }
+ if(c.m==='talk'){recorded('A|'+plain(c.q));recorded('B|'+c.audio)}
+ if(c.m==='scene'){
+  const alternate=[2,4].includes(c.scene)
+  recorded((alternate?'C|':'A|')+plain(c.q))
+  recorded((alternate?'D|':'B|')+c.audio)
+  recorded((alternate?'C|':'A|')+plain(scenes[c.scene].end))
+ }
 }
 for(const l of lessons)for(const e of l.examples){
  recorded(plain(e.jp))
- if(e.ask)recorded(plain(e.ask))
+ if(e.ask){recorded(plain(e.ask));recorded('A|'+plain(e.ask));recorded('B|'+plain(e.jp))}
 }
 console.log(zeroLevels.length,'niveles,',tasks.length,'preguntas iniciales y',Object.keys(clips).length,'textos con voz')
 assert.equal(lessons.length,25)
@@ -242,11 +285,11 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
- for(const invalid of [{kana:{'あ':1}},{kana:{x:true}},{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
+ for(const invalid of [{path:{mal:true}},{path:{'order1-0':-1}},{kana:{'あ':1}},{kana:{x:true}},{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
   assert.equal((await send('/api/save',{...data,progress:{...progress,...invalid}})).status,400)
  }
  assert.equal((await send('/api/save',data)).status,200)

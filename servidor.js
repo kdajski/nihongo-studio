@@ -80,13 +80,14 @@ async function handle(request,{DB}){
     const integer=x=>Number.isSafeInteger(x)&&x>=0;
     const map=(v,f)=>v===undefined||dict(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&f(x,k));
     if(!dict(p)||!integer(p.last)||p.last<1||p.last>25||
-       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana'].includes(k))||
+       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path'].includes(k))||
        (p.recent!==undefined&&(!Array.isArray(p.recent)||p.recent.length>100||!p.recent.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&r[0].length<=100&&[0,.5,1].includes(r[1]))))||
        (p.goal!==undefined&&(!integer(p.goal)||p.goal>500||!p.goal))||
        (p.furigana!==undefined&&typeof p.furigana!=='boolean')||
        !map(p.kana,(x,k)=>x===true&&/^(?:[ぁ-ゖ][ゃゅょ]?|[ァ-ヶ][ャュョ]?|ー)$/.test(k))||
        !map(p.zero,(x,k)=>integer(x)&&x<=100&&/^[1-9]\d?$/.test(k))||
        !map(p.zeroWrong,(x,k)=>x===true&&/^\d{1,2}-(read|sign|meaning|word|build)-\d{1,2}$/.test(k))||
+       !map(p.path,(x,k)=>x===true&&k.length<=100&&/^(v\d{1,2}:|order\d{1,2}-|translation\d{1,2}-)/.test(k))||
        !map(p.seals,(x,k)=>x===true&&/^(visual\d{1,2}-[0-5]|pizarra\d{1,2}-[0-2][ab])$/.test(k))||
        !map(p.seen,x=>x===true)||!map(p.dates,integer)||!map(p.wrong,integer)||
        !map(p.stats,(x,k)=>dict(x)&&integer(x.n)&&x.n>0&&Number.isFinite(x.sum)&&/^[a-z]+$/.test(k))||
