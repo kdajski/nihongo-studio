@@ -33,6 +33,15 @@ for(const [text,expected] of [['konnichiha','こんにちは'],['kanji','かん�
  assert.equal(romaji([...text].reduce((s,c)=>romaji(s+c,false),'')),expected)
 }
 assert.equal(verbs.find(x=>x.values[0]==='いく').values[1],'いって')
+for(const [d,te,n,m] of [['つくる','つくって','つくらない','つくります'],['おくる','おくって','おくらない','おくります'],['つれてくる','つれてきて','つれてこない','つれてきます']]){
+ const row=verbs.find(x=>x.values[0]===d).values
+ assert.deepEqual([row[1],row[2],row[4]],[te,n,m])
+}
+for(const cards of [pool.vocab,pool.kanji]){
+ for(const same of Object.values(Object.groupBy(cards,x=>x.q))){
+  if(new Set(same.map(x=>x.answer.join())).size>1)assert.ok(same.every(x=>x.hint),same[0].q)
+ }
+}
 for(const x of kanji)for(const k of x.k)if(/[一-龠]/.test(k))assert.ok(strokes[k],k)
 for(const k of caracteres.map(x=>x.k))assert.ok(recognize(strokes[k]).includes(k),k)
 const cross=[[[20,40],[90,38]],[[50,10],[51,90]]]

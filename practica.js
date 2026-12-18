@@ -51,7 +51,7 @@ const verbs=`4 おきる2 ねる2 はたらく やすむ べんきょうする �
  return list.map(x=>{
   let d=x.replace('2',''),stem=d.slice(0,-1),g='I',t,n,m
   if(x.endsWith('2')){g='II';t=stem+'て';n=stem+'ない';m=stem+'ます'}
-  else if(/(する|くる)$/.test(d)){
+  else if(d.endsWith('する')||['くる','もってくる','つれてくる'].includes(d)){
    g='III';const root=d.slice(0,-2),s=d.endsWith('する')
    t=root+(s?'して':'きて');n=root+(s?'しない':'こない');m=root+(s?'します':'きます')
   }else{
@@ -74,10 +74,36 @@ Día del mes 日|ついたち ふつか みっか よっか いつか むいか 
 const drills=[
  ['kanji','Kanji','Lectura y escritura','漢'],['vocab','Vocabulario','Japonés ↔ español','あ'],['gap','Completar frases','Gramática en contexto','文'],['verb','Conjugaciones','Siete formas verbales','動'],['translation','Traducción','Frases en ambas direcciones','訳'],['audio','Dictado','Escucha y escribe','音'],['talk','Conversación','Responde en contexto','話'],['part','Partículas','は, が, を, で y más','助'],['count','Contadores','Fechas, horas y objetos','数'],['exam','Simulacro','Prueba mixta con tiempo','試']]
 const typeName=m=>drills.find(d=>d[0]===m)?.[1]||'Mis errores'
+// El mismo sonido puede tener significados distintos según la escena.
+const senses={
+ '1みなさん':'Al dirigirte a una clase con cortesía','20みんな':'Al hablar con tus amigos',
+ '3こちら':'Indicación formal','20こっち':'Indicación informal','3いくら':'En una tienda','25いくら':'En una frase con 〜ても',
+ '4おきます':'Al empezar el día','14おきます':'Un libro sobre una mesa','15おきます':'Un objeto en su sitio',
+ '5きます':'Movimiento hacia aquí','22きます':'Una camisa',
+ '6たべます':'Verbo del grupo II','13しょくじします':'Verbo con します',
+ '6ききます':'Con música','23ききます':'Para pedir una indicación',
+ '6とります':'Con una cámara','14とります':'Un objeto de la estantería',
+ '7おくります':'Un paquete','24おくります':'A una persona hasta la estación',
+ '7かけます':'Con el teléfono','22かけます':'Con unas gafas',
+ '7はし':'En la mesa al comer','23はし':'Para cruzar un río',
+ '9あります':'Posesión','10あります':'Ubicación de un objeto','21あります':'Un evento',
+ '9ようじ':'Algo que tienes que hacer','25こと':'Una cuestión en general',
+ '9よく':'Grado de habilidad','22よく':'Frecuencia','17だいじょうぶ':'Al tranquilizar a alguien',
+ '13だします':'En correos','16だします':'Algo de una mochila',
+ '13はいります':'En una habitación','16はいります':'En una institución',
+ '13でます':'De un local','16でます':'De la universidad al terminar los estudios','23でます':'Al dar indicaciones',
+ '14まがります':'En una esquina','23まがります':'Al llegar a un cruce','23まわします':'Un mando con la mano',
+ '15けんきゅうします':'En un laboratorio','20しらべます':'Buscar información en un diccionario',
+ '16いれます':'Algo dentro de una caja','24いれます':'Una bebida caliente',
+ '17なくします':'Un objeto extraviado','21まけます':'En una competición',
+ '18ひきます':'En una clase de piano','23ひきます':'Una puerta hacia ti',
+ '21おもいます':'Al expresar una opinión','25かんがえます':'Al reflexionar sobre un problema'
+}
 function wordCard(w,isK,rev){
  const es=primary(w.es),answer=rev?[w.h,...(isK?[w.k]:[])]:[isK?w.h:es]
  const key=(isK?'k':'v')+w.unit+':'+(w.k||w.h)+':'+Number(rev)
- return {key,unit:w.unit,m:isK?'kanji':'vocab',rev,q:rev?es:isK?w.k:w.h,answer,context:w.context,syn:!rev&&!isK?w.es.split('/').slice(1):[],
+ const hint=isK?(rev&&w.k==='天'?'En la palabra que significa tiempo atmosférico':rev&&w.k==='空'?'El cielo que ves al mirar hacia arriba':rev&&es==='estudiante'?(w.compound?'Palabra completa':'Segundo carácter de la palabra'):''):senses[w.unit+w.h]
+ return {hint,key,unit:w.unit,m:isK?'kanji':'vocab',rev,q:rev?es:isK?w.k:w.h,answer,context:w.context,syn:!rev&&!isK?w.es.split('/').slice(1):[],
  prompt:rev?isK?'Indica la lectura y el kanji':'Escribe la palabra en hiragana':isK?'¿Cómo se lee el carácter indicado?':'¿Qué significa en español?',
  detail:[w.k,w.h,es].filter(Boolean).join('  ·  '),audio:primary(w.h),jp:rev||isK,compound:w.compound}
 }
@@ -118,6 +144,7 @@ function choices(card,subset){
   if(answers.length===6)break
   if(x.m!==card.m||x.rev!==card.rev||card.q===x.q||card.m==='verb'&&x.form!==card.form||card.m==='count'&&x.unit!==card.unit)continue
   if(x.m==='kanji'&&!!x.compound!==!!card.compound)continue
+  if(x.m==='vocab'&&x.syn?.includes(primary(card.answer[0])))continue
   if(x.answer[0].split('/').some(v=>used.has(v))||card.syn?.includes(primary(x.answer[0])))continue
   add(format(x))
  }
