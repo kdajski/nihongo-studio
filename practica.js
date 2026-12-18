@@ -72,6 +72,7 @@ Máquinas 台|いちだい にだい さんだい よんだい ごだい ろく�
 Horas 時|いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ じゅういちじ じゅうにじ
 Día del mes 日|ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか じゅういちにち じゅうににち じゅうさんにち じゅうよっか じゅうごにち じゅうろくにち じゅうしちにち じゅうはちにち じゅうくにち はつか にじゅういちにち にじゅうににち にじゅうさんにち にじゅうよっか にじゅうごにち にじゅうろくにち にじゅうしちにち にじゅうはちにち にじゅうくにち さんじゅうにち さんじゅういちにち`.split('\n').map(line=>line.split('|'))
 const drills=[
+ ['visual','Leer dibujos','Relaciona cada escena con una frase','絵'],
  ['detect','Detective de errores','Localiza y corrige el fallo','探'],['listen','Comprensión auditiva','Escucha un diálogo y responde','耳'],['scene','Conversaciones simuladas','Resuelve una situación real','話'],
  ['mix','Práctica mixta','Combina actividades con corrección inmediata','練'],['order','Ordenar frases','Construye la frase por bloques','組'],['contrast','Elige la forma','Distingue opciones parecidas','選'],['read','Comprensión lectora','Lee una historia y busca pistas','読'],
  ['kanji','Kanji','Lectura y escritura','漢'],['vocab','Vocabulario','Japonés ↔ español','あ'],['gap','Completar frases','Gramática en contexto','文'],['verb','Conjugaciones','Siete formas verbales','動'],['translation','Traducción','Frases en ambas direcciones','訳'],['audio','Dictado','Escucha y escribe','音'],['talk','Conversación','Responde en contexto','話'],['part','Partículas','は, が, を, で y más','助'],['count','Contadores','Fechas, horas y objetos','数'],['exam','Simulacro','Prueba mixta con tiempo','試']]
@@ -136,6 +137,7 @@ function detective(e,index){
   tip:why+' '+e.tip,detail:plain(e.jp)+' · '+e.es,audio:plain(e.jp)}
 }
 const pool={
+ visual:pictureCards(),
  detect:newPhrases.filter(e=>e.alternatives.length).flatMap(e=>[detective(e,0),detective(e,1)]),
  listen:makeListening().flat(),
  scene:scenes.flatMap(x=>x.turns),

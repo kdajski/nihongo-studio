@@ -3,7 +3,7 @@ const {getWorker,DB}=require('./local.cjs')
 const {worker,studio}=getWorker()
 const script=studio.split('<script>')[1].split('</script>')[0]
 new Function(script)
-const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck}')()
+const {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}=new Function(script.split('const art=')[0]+';return {lessons,guides,kanji,caracteres,vocab,pool,byID,romaji,recognize,strokes,grade,choices,schedule,verbs,plain,answerRule,diagnose,compareAnswer,balancedDeck,mixedCards,scenes,remember,strengths,planLesson,adaptNext,examGroup,blockDeck,dibujos}')()
 assert.equal(lessons.length,25)
 assert.equal(guides.length,lessons.length)
 assert.equal(new Set(guides.map(g=>g.question)).size,25)
@@ -39,6 +39,28 @@ for(const l of lessons){
 assert.equal(caracteres.length,110)
 assert.equal(caracteres.filter(x=>x.unit!==2).length,100)
 assert.equal(byID.size,Object.values(pool).flat().length)
+assert.equal(pool.visual.length,75)
+assert.equal(dibujos.signs.length,kanji.length)
+const illustrations=new Set([...byID.values()].map(dibujos.of))
+for(const l of lessons){
+ const group=pool.visual.filter(x=>x.unit===l.unit)
+ assert.equal(new Set(group.map(x=>x.pic)).size,3)
+ assert.equal(dibujos.guidesArt[l.unit-1].length,7)
+ assert.equal(dibujos.phrases[l.unit-1].length,11)
+ for(const code of dibujos.guidesArt[l.unit-1])illustrations.add(code)
+ for(const [i,c] of group.entries()){
+  assert.ok(c.desc&&c.tip&&c.meanings.length===3)
+  assert.equal(plain(c.options[i]),c.audio)
+  for(const option of c.options.filter((_,k)=>k!==i)){
+   assert.ok(diagnose({c,ans:[plain(option)],mark:0}).includes(c.desc))
+  }
+ }
+}
+const symbols=new Set([...dibujos.defs.matchAll(/<symbol id="([^"]+)"/g)].map(m=>m[1]))
+for(const svg of [dibujos.defs,...[...illustrations].map(code=>dibujos.scene(code))]){
+ assert.doesNotMatch(svg,/undefined|NaN/)
+ for(const [,id] of svg.matchAll(/<use href="#([^"]+)"/g))assert.ok(symbols.has(id),id)
+}
 assert.equal(scenes.length,6)
 for(const s of scenes)assert.equal(s.turns.length,3)
 for(const c of pool.detect){

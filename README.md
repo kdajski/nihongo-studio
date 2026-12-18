@@ -12,6 +12,9 @@ El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji
 
 ## Práctica
 
+- [Leer dibujos](https://nihongo-studio.konraddajski.workers.dev/#visual) ofrece 75 escenas con tres frases a elegir y corrección explicada. Cada guía permite alternar tres escenas del tema en «Mira qué cambia» y escuchar el modelo. La chica de rojo representa a quien habla.
+- Las ilustraciones originales de `dibujos.js` se incluyen en el HTML y se componen en el navegador. Los ejercicios de vocabulario, kanji, conjugación, contadores, lectura y audio permiten abrir una pista visual que también se muestra tras un fallo. Los simulacros reservan los dibujos para el informe final.
+
 - [Profesor personal y repaso diario](https://nihongo-studio.konraddajski.workers.dev/#profesor). El plan prioriza los errores y los repasos vencidos. Usa hasta 100 resultados recientes, los temas estudiados y el objetivo diario. Se adapta durante la ronda con reglas en el navegador. El historial reciente contiene identificadores y puntuaciones, sin texto escrito por el estudiante.
 - [Detective de errores](https://nihongo-studio.konraddajski.workers.dev/#detect). Primero marca el fragmento incorrecto y después escoge su sustituto.
 - [Conversaciones simuladas](https://nihongo-studio.konraddajski.workers.dev/#scene). Seis escenas guiadas de tres turnos con selección de frases o escritura. [Comprensión auditiva](https://nihongo-studio.konraddajski.workers.dev/#listen) incluye 25 conversaciones con dos preguntas cada una, velocidad lenta y transcripción. La reproducción utiliza las voces japonesas disponibles en el navegador, con preferencia por las locales.

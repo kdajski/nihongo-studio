@@ -62,6 +62,10 @@ function diagnose({c,ans,mark}){
  const value=ans[0]||''
  if(mark===1)return ''
  if(!ans.some(Boolean))return 'No has dado una respuesta. Fíjate en la pista de la solución.'
+ if(c.m==='visual'){
+  const chosen=c.options.findIndex(x=>plain(x)===value)
+  return (chosen<0?'':('Has elegido «'+c.meanings[chosen]+'». '))+'En la imagen se ve otra cosa. '+c.desc+'.'
+ }
  if(c.m==='detect')return 'El fragmento que cambia el sentido es «'+c.wrong+'». Sustitúyelo por «'+c.focus+'».'
  if(c.m==='scene')return 'El objetivo de tu turno era «'+c.hint+'». Compara tu frase con la respuesta propuesta.'
  if(c.m==='listen')return 'Vuelve a escuchar el diálogo y fíjate en la pista. Puedes desplegar la transcripción para comprobarla.'
