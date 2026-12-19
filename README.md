@@ -1,5 +1,11 @@
 # Nihongo Studio　日本語
 
+[Acceso principal](https://nihongo-studio.konraddajski.workers.dev/) · [Acceso alternativo](https://nihongo-studio-kd.pages.dev/)
+
+Ambas direcciones usan la misma cuenta y base de datos de Nihongo Studio. Al cambiar de dirección inicia sesión con tu usuario habitual. Espera a que se guarden los cambios y recarga si ya tenías la otra página abierta. El avance de invitado se queda en el navegador de cada dirección.
+
+El proyecto de Pages `nihongo-studio-kd` envía las peticiones al Worker publicado. Los cambios de la aplicación llegan a ambas direcciones con el despliegue habitual. Si cambia el acceso alternativo en sí, ejecuta `node pruebas-pages.cjs` después de compilar y sube a Pages únicamente el contenido de `pages/` con `_worker.js` y `404.html` en la raíz del ZIP.
+
 ## Tu ruta de estudio
 
 En [Hoy](https://nihongo-studio.konraddajski.workers.dev/#inicio) eliges si empiezas desde cero, sigues un tema o preparas un examen. Puedes consultar otras guías sin perder la misión que estabas haciendo. Para cambiar, empieza una misión o pulsa «Estudiar este tema en Hoy». En móvil tienes la navegación abajo.

@@ -28,6 +28,7 @@ jobs:
           node compilar.cjs
           node --check Nihongo-Worker.js
           node pruebas.cjs
+          node pruebas-pages.cjs
       - name: Publicar en Cloudflare
         env:
           D1_ID: ${{ secrets.D1_ID }}
