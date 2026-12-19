@@ -107,10 +107,10 @@ function home(){
  const progress=missionProgress(P.last,P),step=progress.next,l=lessons[P.last-1]
  const plan=P.calendar&&revisionDay(P.calendar,days())
  const count=P.dates[days()]||0,streak=streaks(P.dates,days()).current
- const z=zeroNext(false)
+ const z=nextJourney(false)
  let top,link='tema/'+P.last+'/practica',meter='Tema '+num(P.last)+' · '+progress.stars+' de '+progress.total+' estrellas'
  if(mode==='zero'&&z){
-  top=hero('Desde cero · Nivel '+z.number,z.title,z.number===1?'Aprende あ・い・う・え・お con Miko.':'Vuelve al mapa o sigue con tu siguiente nivel.',action('Seguir con Miko','cero/'+z.id))
+  top=hero(z.level?'Desde cero · Nivel '+z.level.number:'Desde cero · Reto del mundo',z.title,z.level?.number===1?'Aprende あ・い・う・え・お con Miko.':z.level?'Sigue jugando para conseguir el sello de este mundo.':'Resuelve cuatro de cinco situaciones para ganar tu sello.',action('Seguir con Miko',z.link))
   link='cero';meter=zeroPath().filter(zeroPassed).length+' de 29 niveles'
  }else if(mode==='exam'&&plan&&plan.left>=0){
   const done=P.calendar.done===days()

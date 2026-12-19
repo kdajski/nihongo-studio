@@ -11,7 +11,9 @@ En [Hoy](https://nihongo-studio.konraddajski.workers.dev/#inicio) eliges si empi
 
 ## Primeros pasos
 
-[Desde cero](https://nihongo-studio.konraddajski.workers.dev/#cero) ofrece 29 niveles para aprender hiragana y preparar una primera conversación. [Katakana](https://nihongo-studio.konraddajski.workers.dev/#cero/katakana) tiene 19 niveles opcionales con su propio repaso y sus estrellas. Puedes pasar al tema 1 sin cursarlos.
+[Desde cero](https://nihongo-studio.konraddajski.workers.dev/#cero) es un viaje con Miko por seis mundos. Sus 29 niveles se dividen en 86 misiones cortas para pasar de leer las vocales a presentarte en clase. Puedes escuchar los signos, consultar pistas en rōmaji y dibujar con el dedo. [Katakana](https://nihongo-studio.konraddajski.workers.dev/#cero/katakana) tiene su propia ruta opcional de cuatro mundos, 19 niveles y 66 misiones.
+
+Completa las misiones de un nivel con un 80 % de aciertos o pulsa «Jugar todo» para superarlo de una vez. Al completar los niveles de un mundo se abre su reto. Resuelve cuatro de las cinco situaciones para conseguir un sello en el [pasaporte](https://nihongo-studio.konraddajski.workers.dev/#cero/pasaporte). Las misiones superadas y los sellos se conservan al repetir.
 
 En [Letras](https://nihongo-studio.konraddajski.workers.dev/#cero/tabla), toca un signo para ver la secuencia completa o elige un paso numerado. Dibuja con el dedo o el ratón, levantándolo al terminar cada trazo. El taller compara inicio, dirección, longitud, orden y forma con el modelo, con cierto margen de error. Una variante manuscrita diferente puede requerir otro intento. Puedes desactivar la guía y practicar de memoria. El ✓ queda guardado al completar todos los trazos. Los dibujos se procesan en el navegador y no se envían a la cuenta.
 

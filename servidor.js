@@ -84,7 +84,7 @@ async function handle(request,{DB}){
        (c.done===undefined||date(c.done)&&c.start<=c.done&&c.done<=c.date)&&
        Array.isArray(c.units)&&c.units.length>0&&c.units.length<=25&&new Set(c.units).size===c.units.length&&c.units.every(n=>integer(n)&&n>=1&&n<=25);
     if(!dict(p)||!integer(p.last)||p.last<1||p.last>25||
-       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path','mode','stage','favorites','worlds','calendar','examMedal'].includes(k))||
+       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path','mode','stage','favorites','worlds','calendar','examMedal','journey'].includes(k))||
        (p.mode!==undefined&&!['','zero','course','exam'].includes(p.mode))||
        (p.stage!==undefined&&(typeof p.stage!=='string'||!/^[a-z]{0,20}$/.test(p.stage)))||
        (p.examMedal!==undefined&&typeof p.examMedal!=='boolean')||
@@ -96,7 +96,8 @@ async function handle(request,{DB}){
        (p.furigana!==undefined&&typeof p.furigana!=='boolean')||
        !map(p.kana,(x,k)=>x===true&&/^(?:[ぁ-ゖ][ゃゅょ]?|[ァ-ヶ][ャュョ]?|ー)$/.test(k))||
        !map(p.zero,(x,k)=>integer(x)&&x<=100&&/^[1-9]\d?$/.test(k))||
-       !map(p.zeroWrong,(x,k)=>x===true&&/^\d{1,2}-(read|sign|meaning|word|build)-\d{1,2}$/.test(k))||
+       !map(p.journey,(x,k)=>integer(x)&&(/^w[0-9]$/.test(k)?x<=5:/^m(?:[1-9]|[1-3]\d|4[0-8])-[0-6]$/.test(k)&&x<=100))||
+       !map(p.zeroWrong,(x,k)=>x===true&&/^\d{1,2}-(read|sign|meaning|word|build|trip)-\d{1,2}$/.test(k))||
        !map(p.path,(x,k)=>x===true&&k.length<=100&&/^(?:(?:mix|exam):(?:[1-9]|1\d|2[0-5]):)?(?:v\d{1,2}:[^:]+:[01]|(?:order|translation|gap|part|verb|contrast|detect|listen|audio|talk|scene|read)\d{1,3}-(?:extra)?\d+(?:-\d+)?)$/.test(k))||
        !map(p.seals,(x,k)=>x===true&&/^(visual\d{1,2}-[0-5]|pizarra\d{1,2}-[0-2][ab])$/.test(k))||
        !map(p.seen,x=>x===true)||!map(p.dates,integer)||!map(p.wrong,integer)||

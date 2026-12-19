@@ -127,6 +127,51 @@ for(const l of zeroLevels){
  for(const w of l.words){dibujos.scene(w.pic);recorded(w.jp)}
  for(const v of l.letters){assert.ok(v.ro);recorded(v.jp)}
 }
+const rookie={zero:{},zeroWrong:{},journey:{}}
+const travel=new Function('P',script.split('const art=')[0]+';return {routesZero,missionParts,keepPart,partProgress,checkpoint,canVisit,hasStamp,nextJourney,zeroErrors}')(rookie)
+assert.deepEqual(travel.routesZero.map(route=>route.length),[6,4])
+assert.equal(travel.nextJourney(false).level.id,1)
+assert.equal(travel.nextJourney(true).level.id,20)
+let miniCount=0
+for(const area of travel.routesZero.flat()){
+ const group=zeroLevels.filter(l=>l.area===area),kata=group[0].kata
+ assert.equal(travel.canVisit(area),false)
+ for(const l of group){
+  const parts=travel.missionParts(l)
+  assert.deepEqual(parts.flatMap(m=>m.questions.map(q=>q.key)).sort(),zeroQuestions(l).map(q=>q.key).sort())
+  assert.equal(travel.partProgress(l,parts),0)
+  for(const part of parts){
+   assert.ok(part.questions.length>0&&part.questions.length<=5)
+   travel.keepPart(l,part,parts,50)
+   assert.equal(rookie.zero[l.id],undefined)
+   travel.keepPart(l,part,parts,100)
+   miniCount++
+  }
+  assert.equal(rookie.zero[l.id],100)
+  assert.equal(travel.partProgress(l,parts),parts.length)
+ }
+ assert.ok(travel.canVisit(area))
+ assert.equal(travel.nextJourney(kata).link,'cero/reto/'+(area+1))
+ const quiz=travel.checkpoint(area)
+ assert.equal(quiz.length,5)
+ for(const q of quiz){
+  assert.ok(group.some(l=>l.id===q.id&&l.words.some(w=>w.jp===q.answer)))
+  assert.equal(new Set(q.options).size,4)
+  assert.ok(q.options.includes(q.answer))
+ }
+ rookie.zeroWrong[quiz[0].key]=true
+ assert.equal(travel.zeroErrors(kata)[0].key,quiz[0].key)
+ assert.equal(travel.zeroErrors(!kata).length,0)
+ delete rookie.zeroWrong[quiz[0].key]
+ rookie.journey['w'+area]=3
+ assert.equal(travel.hasStamp(area),false)
+ rookie.journey['w'+area]=4
+ assert.equal(travel.hasStamp(area),true)
+}
+assert.equal(travel.nextJourney(false),null)
+assert.equal(travel.nextJourney(true),null)
+assert.equal(miniCount,152)
+console.log(miniCount,'misiones y 10 retos, progreso de Miko y fallos separados OK')
 const tasks=zeroLevels.flatMap(zeroQuestions)
 assert.equal(new Set(tasks.map(q=>q.key)).size,tasks.length)
 for(const q of tasks){
@@ -334,11 +379,12 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,mode:'exam',stage:'gap',calendar,examMedal:true,worlds:{2:4.5},favorites,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,journey:rookie.journey,mode:'exam',stage:'gap',calendar,examMedal:true,worlds:{2:4.5},favorites,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true,'5-trip-4':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
  for(const invalid of [
+  {journey:{w1:6}},{journey:{'m1-1':101}},{journey:{'m49-0':80}},{journey:{x:1}},
   {mode:'bad'},{stage:123},{worlds:{1:6}},{favorites:{bad:true}},{examMedal:1},
   {calendar:{...calendar,date:'2026-02-31'}},{calendar:{...calendar,units:[1,1]}},
   {calendar:{...calendar,units:[26]}},{calendar:{...calendar,units:[]}},{calendar:{...calendar,done:'2027-01-01'}},

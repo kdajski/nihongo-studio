@@ -1,6 +1,6 @@
 // Las filas comparten lectura, pero las palabras de ejemplo cambian con el silabario.
 const zeroRows=[
- ['あいうえお','a i u e o','Las vocales','El hiragana sirve para escribir palabras y terminaciones. Cada símbolo marca un tiempo. Lee あ・い como a・i. La u se pronuncia con los labios relajados.','El katakana se usa mucho en palabras extranjeras y nombres. Suena como el hiragana. Compara あ con ア.','あお ao azul blue','アイ ai Ai（nombre） girl'],
+ ['あいうえお','a i u e o','Las vocales','En hiragana, cada signo representa un sonido. Junta あ (a) y お (o). ¡Ya puedes leer あお (ao), azul!','El katakana se usa mucho en palabras extranjeras y nombres. Suena como el hiragana. Compara あ con ア.','あお ao azul blue','アイ ai Ai（nombre） girl'],
  ['かきくけこ','ka ki ku ke ko','La fila K','Añade una k a cada vocal. Ki se escribe き aunque a veces veas el trazo de abajo separado.','Recuerda キ por las dos rayas. コ se abre hacia la izquierda.','かき kaki caqui kaki','カキ kaki caqui kaki'],
  ['さしすせそ','sa shi su se so','El sonido shi','La segunda se lee shi. Haz el sonido de pedir silencio y añade i. En す la u puede sonar muy suave.','En シ los dos trazos cortos están a la izquierda y la curva sube. Suena shi.','すし sushi sushi sushi','アイス aisu helado ice'],
  ['たちつてと','ta chi tsu te to','Chi y tsu','Chi empieza como chico. Para tsu junta la t y la s sin meter una vocal en medio.','En ツ los trazos cortos nacen arriba. Distingue シ (shi), más horizontal, de ツ (tsu), más vertical.','くつ kutsu zapatos shoe','テスト tesuto examen board'],
@@ -21,7 +21,6 @@ const zeroRows=[
 ]
 const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))
 const zeroScripts=['Hiragana','Katakana']
-const zeroWorlds=['Primeros sonidos','Palabras en hiragana','Rayitas y círculos','Un sonido con dos signos','Katakana en la calle','Nombres y objetos','Katakana con marcas','Sonidos y ritmo','Un día en Japón','Tu primera conversación']
 const zeroLevels=[]
 const zeroWords=line=>line.split('|').map(s=>{
  const [jp,ro,es,pic]=s.split(' ')
@@ -88,5 +87,10 @@ const zeroPath=(kata=false)=>zeroPaths[+kata]
 const zeroHome=kata=>kata?'cero/katakana':'cero'
 const zeroReviewLink=kata=>kata?'cero/repaso/katakana':'cero/repaso'
 const zeroNext=kata=>zeroPath(kata).find(l=>!zeroPassed(l))
-const zeroErrors=kata=>zeroPath(kata).filter(l=>Object.keys(P.zeroWrong).some(k=>k.startsWith(l.id+'-'))).flatMap(zeroQuestions).filter(q=>P.zeroWrong[q.key])
+function zeroErrors(kata=false){
+ const errors=Object.keys(P.zeroWrong)
+ const levels=zeroPath(kata).filter(l=>errors.some(k=>k.startsWith(l.id+'-')))
+ const stages=[...new Set(levels.map(l=>l.area))]
+ return [...levels.flatMap(zeroQuestions),...stages.flatMap(checkpoint)].filter(q=>P.zeroWrong[q.key])
+}
 const zeroPic=(w,id)=>dibujos.scene(w.pic,id,w.es||'','mini')

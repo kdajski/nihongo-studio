@@ -624,37 +624,18 @@ details[open] summary{margin-bottom:10px}
 .zhead p{color:var(--ink);max-width:48ch}
 .zhead .micro{color:var(--ink)}
 .zhead .action,.zstart .action,.zgame .action{box-shadow:0 4px 0 color-mix(in srgb,var(--red),#000 26%);margin-bottom:4px}
-.ztools,.zlink,.zworld summary,.zstop,.zcue,.zword,.zpaper,.zbuild{display:flex;align-items:center;gap:14px}
+.ztools,.zlink,.zcue,.zword,.zpaper,.zbuild{display:flex;align-items:center;gap:14px}
 .ztools{justify-content:space-between;margin:9px 0;flex-wrap:wrap;gap:4px}
 .zlink{width:100%;padding:14px 20px}
 a.zlink,.quest{margin:18px 0}
 a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
 .zlink strong{font-size:18px}
 .zlink small{display:block;font-weight:400}
-.zlink .mini,.zstop .mini,.zword .mini{width:65px;height:65px;flex-shrink:0;object-fit:contain}
-.zlink>div,.zlink>span,.zword>div,.zstop>span:first-of-type{min-width:0;flex:1}
+.zlink .mini,.zword .mini{width:65px;height:65px;flex-shrink:0;object-fit:contain}
+.zlink>div,.zlink>span,.zword>div{min-width:0;flex:1}
 .zlink p{font-size:15px;font-weight:400}
-.zmap{display:grid;gap:13px;max-width:900px;margin:auto}
-.zworld{padding:0;overflow:hidden;border-radius:19px}
-.zworld[open]{border-color:var(--edge)}
-.zworld summary{padding:16px 21px;font-weight:700;font-size:18px;list-style:none}
-.zworld summary::-webkit-details-marker{display:none}
-.zworld[open] summary{background:var(--soft)}
-.zworld[open] summary>.ico{transform:rotate(90deg)}
-.zworld summary small{margin-left:auto;white-space:nowrap}
-.znumber,.zstop>b{display:grid;place-items:center;flex:none;border-radius:14px;width:44px;height:44px;background:var(--green);color:var(--on);box-shadow:0 3px 0 #0002}
-.zworld:nth-child(3n+2) .znumber{background:var(--blue)}
-.zworld:nth-child(3n) .znumber,.zstop>b{background:var(--red)}
-.zpath{margin:12px 20px;position:relative}
-.zpath:before{content:'';position:absolute;left:45px;top:20px;bottom:20px;border-left:3px dashed var(--edge)}
-.zstop{position:relative;padding:11px 14px;border:1px solid transparent;border-radius:15px;margin:6px 0}
-.zstop:hover,.zstop.now{background:var(--hover);border-color:var(--edge)}
-.zstop .mini{border:3px solid var(--surface);border-radius:50%;box-shadow:0 3px 0 var(--line);background:var(--sand)}
-.zstop strong{display:block;font-size:17px}
-.zstop [lang]{font-size:14px;color:var(--faint)}
 .zmedal{color:var(--ochre);background:var(--sand);padding:4px 12px;border-radius:20px;white-space:nowrap}
 .zmedal i{font-style:normal}
-.zfoot{max-width:72ch;margin:26px auto}
 .zletters,.zwords,.zopts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .zletters.pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .zletters button,.zopts button{box-shadow:0 3px 0 var(--line);padding:12px 4px;overflow-wrap:anywhere;line-height:1.35}
@@ -668,11 +649,6 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
 .zword .ghost{margin:0;min-height:44px;min-width:40px}
 .zstart{padding:10px 0}
 .zlearn>.card{gap:20px}
-.zswitch{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
-.zswitch:hover{background:var(--hover);border-color:var(--edge)}
-.zswitch b{display:grid;place-items:center;background:var(--sand);color:var(--ochre);width:45px;height:45px;border-radius:13px;font-size:23px}
-.zswitch span{flex:1}
-.zswitch small{display:block;font-weight:400}
 .zletters button{position:relative}
 .zletters .mastered{border-color:var(--green)}
 .zletters .mastered:after{content:"✓";position:absolute;top:-5px;right:-4px;line-height:20px;width:20px;border-radius:50%;font-size:13px;color:var(--on);background:var(--green)}
@@ -764,16 +740,8 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
  .zlink strong{font-size:16px}
  .quest{display:grid;grid-template-columns:auto 1fr}
  .quest .action{width:100%;grid-column:1/-1}
- .zworld{padding:0}
- .zworld summary{font-size:16px;padding:12px;gap:9px}
- .zworld .micro{font-size:10px}
- .znumber,.zstop>b{width:34px;height:34px;font-size:14px}
- .zstop{gap:9px;padding:8px}
- .zstop strong{font-size:15px}
- .zpath{margin:6px}
- .zpath:before{left:34px}
  .zmedal{padding:4px 6px;font-size:13px}
- .zstop .mini,.zlink .mini,.zword .mini{width:50px;height:50px}
+ .zlink .mini,.zword .mini{width:50px;height:50px}
  .zword{gap:8px;padding:9px}
  .zword strong{font-size:18px}
  .zletters{gap:6px}
@@ -819,7 +787,6 @@ a.zlink{background:linear-gradient(118deg,var(--surface) 30%,var(--sky))}
 @media(max-width:590px){
  .starter .session>.split small{order:initial;flex-basis:auto}
  .starter .zgame>.split small{order:3}
- .starter details.zworld.card{padding:0}
  .zhead>svg{right:-13%;width:48%}
  .zhead .action{gap:7px;padding-inline:10px}
  .zgame .zopts button{font-size:19px}
@@ -1102,4 +1069,126 @@ header #theme,header #soundPrefs{justify-content:center;width:40px;padding:8px}
  .world .grid .shortcut{padding:10px}
  .todayGrid h3{font-size:16px}
  .todayGrid .ghost{font-size:13px}
+}
+/* El viaje de Miko */
+.trip{max-width:970px;margin:auto;gap:18px}
+.tripBar b{font-size:19px;letter-spacing:-.4px}
+.tripBar a{color:var(--red);font-size:15px;display:flex;align-items:center;gap:7px;min-height:42px}
+.tripHero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;background:linear-gradient(110deg,var(--sky) 15%,color-mix(in srgb,var(--place) 42%,var(--sky)));border-radius:26px;overflow:hidden}
+.tripHero>div{padding:28px 0 28px 30px}
+.tripHero h1{margin-block:8px 10px;text-wrap:balance}
+.tripHero p{max-width:43ch;color:var(--ink);margin-bottom:20px}
+.tripHero .action,.challenge .action{box-shadow:0 4px 0 color-mix(in srgb,var(--red),#000 26%);margin-bottom:5px}
+.tripHero .micro{color:var(--ink)}
+.tripArt{width:100%;height:auto;align-self:end}
+.tripArt circle{fill:color-mix(in srgb,var(--place) 55%,var(--sun))}
+.challenge .zmedal{font-size:24px;letter-spacing:3px}
+.challenge .learned{justify-content:center;overflow-wrap:anywhere;gap:8px;max-width:100%;padding:6px 12px;border-radius:16px;background:var(--warm)}
+.challenge .learned strong{font-size:22px}
+.tripDock{display:flex;gap:12px;padding:4px;justify-content:center;overflow:visible}
+.tripDock a{display:grid;place-items:center;flex:1;min-width:0;max-width:104px;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:7px}
+.tripDock a[aria-current],.tripDock a:hover{border-color:var(--red);box-shadow:0 3px 0 var(--red);background:var(--soft)}
+.tripDock .mini{width:48px;height:48px;border-radius:12px}
+.tripDock b{position:absolute;bottom:-6px;right:-4px;display:grid;place-items:center;min-width:22px;height:22px;background:var(--green);color:var(--on);border:2px solid var(--paper);font-size:12px;border-radius:50%}
+.tripDock a[aria-current] b{background:var(--red)}
+.tripColumns{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:8px}
+.tripSide .track{margin:0}
+.tripSide .mini{width:55px;height:55px}
+.trail{padding:20px;background:color-mix(in srgb,var(--place) 10%,var(--surface));border:1px solid var(--line);border-radius:24px;min-width:0}
+.trail>.split{margin-bottom:18px}
+.trailStop{position:relative;display:flex;align-items:center;gap:15px;padding:10px 15px 10px 10px;margin:0 9% 22px 0;background:var(--surface);border-radius:22px;border:1px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.trailStop:nth-of-type(even){margin-right:0;margin-left:9%}
+.trailStop:not(:last-child)::after{content:"";position:absolute;bottom:-24px;left:48px;width:12%;height:22px;border-left:3px dashed var(--green);transform:skewX(47deg);transform-origin:top}
+.trailStop:nth-of-type(even)::after{transform:skewX(-47deg)}
+.stopArt{flex:none;width:68px}
+.stopWord{display:grid;flex:1;gap:2px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.stopWord strong{font-size:18px}
+.stopWord small:first-child{color:var(--green);font-weight:700}
+.trailStop.current,.tripTasks .current,.trailStop:hover{border-color:var(--red);box-shadow:0 4px 0 var(--red)}
+.trailStop.current .stopWord small:first-child,.trailStop.current>.ico{color:var(--red)}
+.trailStop.finale{background:var(--sand);margin-bottom:5px}
+.trailStop.passed .stopArt{position:relative}
+.trailStop.passed .stopArt:after{content:"✓";position:absolute;right:-4px;top:-3px;border-radius:50%;background:var(--green);color:var(--on);padding:1px 6px;font-size:13px}
+.launchPart{width:100%;margin:1px auto;text-wrap:balance}
+.tripTasks{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tripTasks .mini{width:48px;height:48px}
+.tripTasks .shortcut{gap:12px;padding:13px}
+.tripTasks .current{margin-bottom:3px}
+.zlearn .zstart{flex-wrap:wrap}
+.zstart button{flex:none;display:flex;gap:10px;align-items:center}
+.zlearn>.card{gap:13px}
+.tripHint summary,.tripListen summary{color:var(--red);font-weight:600;min-height:40px;padding-block:8px}
+.tripHint p{line-height:2;font-size:17px}
+.tripListen{display:grid;gap:8px}
+.tripListen h1,.zcue.tripScene h1{font:700 23px/1.35 "Segoe UI",sans-serif;letter-spacing:-.3px}
+.tripListen details b{font-size:26px;color:var(--red)}
+.zcue.tripScene{text-align:left}
+.challenge{justify-items:center;text-align:center;padding:clamp(20px,4vw,36px);max-width:100%}
+.challenge p{max-width:46ch}
+.challenge .mini,.stampPage .mini{border-radius:50%;width:116px;height:116px;border:4px solid var(--surface);box-shadow:0 0 0 2px var(--edge);margin:7px auto}
+.challenge.stamped .mini,.stampPage.won .mini{box-shadow:0 0 0 3px var(--green);transform:rotate(-7deg)}
+.challenge.stamped .micro,.stampPage.won small:last-child{color:var(--green)}
+.stampBook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.stampPage{text-align:center;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;align-items:center}
+.stampPage .mini{width:86px;height:86px}
+.stampPage:not(.won) .mini{filter:grayscale(.85);opacity:.75}
+.stampPage small:last-child{color:var(--red);font-weight:650}
+@media(prefers-reduced-motion:no-preference){
+ .challenge.stamped .mini{animation:winStamp .45s ease-out}
+ @keyframes winStamp{from{transform:scale(1.65) rotate(25deg);opacity:0}70%{transform:scale(.92) rotate(-8deg)}}
+}
+@media(max-width:780px){
+ .tripColumns,.tripTasks{grid-template-columns:minmax(0,1fr)}
+ .stampBook{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .trip{gap:13px}
+ .tripHero>div{padding:21px 0 19px 21px}
+ .tripBar b{font-size:17px}
+ .tripBar a{font-size:14px}
+ .tripDock{gap:8px}
+ .tripDock a{padding:5px}
+ .tripDock .mini{width:min(100%,48px);height:auto}
+ .tripSide{gap:10px}
+ .trail{padding:15px}
+ .stopArt{width:55px}
+ .stopWord strong{font-size:17px}
+ .trailStop{gap:10px;padding:10px;margin-right:6%}
+ .trailStop:nth-of-type(even){margin-left:6%}
+ .zcue.tripScene h1,.tripListen h1{font-size:19px}
+}
+@media(max-width:560px){
+ .tripHero{position:relative;display:block;border-radius:21px}
+ .tripHero>div{position:relative;z-index:1;padding:18px 16px}
+ .tripHero h1{font-size:clamp(24px,6.8vw,31px);margin:6px 0 8px;max-width:94%}
+ .tripHero .micro{font-size:10px;letter-spacing:1px}
+ .tripHero p{max-width:64%;font-size:15px;margin-bottom:16px}
+ .tripHero .action{font-size:14px;padding:11px 12px;max-width:64%;min-height:45px;gap:6px}
+ .tripArt{position:absolute;right:0;bottom:0;width:49%;aspect-ratio:306/224}
+ .tripDock a{border-radius:12px;padding:3px;max-width:64px}
+ .tripDock b{min-width:19px;height:19px;font-size:11px}
+ .tripBar a{min-height:38px}
+ .tripBar{gap:5px}
+ .trail h2{font-size:22px}
+ .trailStop{gap:9px}
+ .trailStop .zmedal{padding:4px 6px;font-size:12px}
+ .stopWord small{font-size:13px}
+ .stampPage{padding:14px 7px}
+ .stampPage .mini{width:72px;height:72px}
+ .tripTasks .shortcut{min-height:74px}
+ .zlearn .zstart button{width:100%;justify-content:center}
+ .zlearn .zstart small{width:100%}
+ .zgame .zcue.tripScene{padding:6px 0}
+ .zcue.tripScene+.zopts{grid-template-columns:minmax(0,1fr);gap:9px}
+ .tripScene+.zopts button{min-height:49px}
+ .tripScene+.zopts button:disabled:not(.zright,.zmiss){display:none}
+}
+@media(max-width:360px){
+ .tripBar b{font-size:15px}
+ .tripBar a{font-size:13px}
+ .trail{padding:12px}
+ .trailStop{padding:8px}
+ .stopArt{width:45px}
+ .tripHero p{font-size:14px}
+ .tripHero .action{font-size:13px;padding:10px 8px}
+ .tripHero .action .ico{display:none}
+ .stopWord strong{font-size:16px}
 }
