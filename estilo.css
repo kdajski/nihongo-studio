@@ -1192,3 +1192,95 @@ header #theme,header #soundPrefs{justify-content:center;width:40px;padding:8px}
  .tripHero .action .ico{display:none}
  .stopWord strong{font-size:16px}
 }
+/* Monedas y armario */
+.gold{width:22px;height:22px;flex:none;vertical-align:middle}
+.wallet,.tripBar .wallet,.closet small{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ochre);background:var(--sand);font-weight:700;border-radius:22px;padding:7px 13px;font-size:15px}
+.wallet.prize{padding:9px 16px}
+.zhead+.wallet{margin-top:16px}
+.shopPreview{display:grid;grid-template-columns:42% 1fr;align-items:center;background:linear-gradient(120deg,var(--sky),var(--horizon));border-radius:24px;padding:22px;gap:16px}
+.shopPreview h1{font-size:clamp(23px,3vw,39px);margin:7px 0}
+.shopPreview p,.shopPreview .micro{color:var(--ink)}
+.shopPreview button{margin-top:12px}
+#mirror{background:radial-gradient(circle,var(--surface) 0 59%,transparent 60%);text-align:center}
+.fitting{display:block;width:100%;margin:auto;max-height:215px}
+.shopTabs{display:flex;gap:6px;flex-wrap:wrap}
+.shopTabs button{flex:1;padding:10px 6px;font-size:15px}
+.shopTabs [aria-pressed=true]{color:var(--red);background:var(--soft);border-color:var(--edge)}
+.closet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.closet button{display:grid;gap:10px;justify-items:center;text-align:center;padding:15px;align-content:space-between}
+.closet [aria-pressed=true]{border-color:var(--red);background:var(--soft);box-shadow:0 3px 0 var(--red)}
+.closet small{font-size:14px;padding:5px 10px}
+.closet .gold{width:18px;height:18px}
+.closet>p{grid-column:1/-1}
+@media(max-width:620px){
+ .closet{grid-template-columns:1fr 1fr;gap:10px}
+ .closet .fitting{height:94px}
+ .closet button{font-size:15px;padding:10px;gap:6px}
+ .closet small{font-size:13px}
+ .shopPreview{grid-template-columns:minmax(0,40%) minmax(0,1fr);padding:14px 12px;gap:9px}
+ .shopPreview .action{padding:10px 8px;line-height:1.35;font-size:14px}
+ .shopPreview p{font-size:14px;line-height:1.35}
+ .shopTabs{gap:4px}
+ .shopTabs button{font-size:13px;padding:10px 3px;min-height:44px}
+ .tripBar .wallet{font-size:14px;padding-inline:10px}
+}
+/* Lectura, vocabulario de apoyo y práctica por tema */
+#shell aside{position:sticky;top:0;z-index:12}
+html{scroll-padding-top:90px}
+#easy{height:40px;padding:6px 11px;background:var(--surface);border:1px solid var(--line);border-radius:24px;color:var(--ink);font-weight:750;white-space:nowrap;justify-content:center}
+#easy b{color:var(--red)}
+#easy[aria-pressed=true],.knownBtn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+#easy[aria-pressed=true] b{color:inherit}
+#easy:focus-visible,.knownBtn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+ruby.timed rt{display:none}
+html ruby.flipped rt,html.hide ruby.flipped rt{display:revert;font-size:.57em;color:inherit}
+.wordNav{margin:0 0 7px}
+.glossary[hidden]{display:none}
+#jumpExtras,.knownBtn{background:var(--soft);border:1px solid var(--edge);border-radius:30px;font-weight:650;padding:9px 13px}
+.extras,.practiceExtra{margin:18px 0}
+.extras h2{margin:0}
+.extras>p,.practiceExtra>p{margin:8px 0 14px;max-width:70ch;color:var(--faint);font-size:15px}
+.extras details{margin-bottom:14px}
+.extras summary{color:var(--red)}
+.extras label{margin-bottom:12px;font-size:14px}
+.extraWords,.extraRounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.extraWords article{border:1px solid var(--line);border-radius:15px;padding:16px;background:var(--paper)}
+.extraWords article>small,.extraRounds small:last-child{font-size:13px;font-weight:700;color:var(--green)}
+.extraWords article[data-basic="1"]>small{color:var(--blue)}
+.extraWords article strong{font-size:20px}
+.extraWords article strong span{font-size:16px;color:var(--faint)}
+.extraWords article p{margin:9px 0;line-height:2;font-size:17px}
+.extraWords article mark{color:var(--ink);background:var(--sky);border-radius:5px;padding:3px 1px}
+.extraWords .split{margin:6px 0}
+.extraWords .knownBtn{margin-top:8px}
+.practiceExtra summary{font-size:18px}
+.practiceExtra summary small{display:inline-block;font-size:14px;margin-left:12px;color:var(--green)}
+.extraRounds .shortcut{text-align:left;padding:13px;background:var(--paper)}
+.extraRounds .shortcut:hover{border-color:var(--edge);background:var(--soft)}
+@media(max-width:1210px){
+ header .row{gap:6px}
+ #shell header #account{max-width:99px}
+ #sync{position:absolute;bottom:1px;right:4%}
+}
+@media(min-width:901px) and (max-width:990px){
+ #nav a.nav{padding:9px 6px}
+ #shell aside{gap:6px}
+}
+@media(max-width:900px){
+ html{scroll-padding-top:74px}
+ #easy{height:37px;padding:6px 9px}
+}
+@media(max-width:720px){
+ .extraWords,.extraRounds{grid-template-columns:minmax(0,1fr)}
+ .practiceExtra summary small{margin-left:0;display:block}
+}
+@media(max-width:540px){
+ #shell .brand em{display:none}
+ #shell header #account{width:37px;max-width:37px;padding:6px}
+ #account .ico{display:block}
+ #account span{display:none}
+}
+@media(max-width:360px){
+ #shell .brand{font-size:0;gap:0}
+ #shell aside{padding-inline:4%}
+}

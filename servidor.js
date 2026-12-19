@@ -80,11 +80,12 @@ async function handle(request,{DB}){
     const integer=x=>Number.isSafeInteger(x)&&x>=0;
     const map=(v,f)=>v===undefined||dict(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&f(x,k));
     const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+    const slots={cabeza:['flor','lazo','gorro','corona'],cara:['pecas','profe','sol','pirata'],libro:['arce','oceano','sakura','luna'],fondo:['brillo','amor','notas','alas']};
     const validPlan=c=>dict(c)&&Object.keys(c).every(k=>['date','units','start','done'].includes(k))&&date(c.start)&&date(c.date)&&c.start<=c.date&&
        (c.done===undefined||date(c.done)&&c.start<=c.done&&c.done<=c.date)&&
        Array.isArray(c.units)&&c.units.length>0&&c.units.length<=25&&new Set(c.units).size===c.units.length&&c.units.every(n=>integer(n)&&n>=1&&n<=25);
     if(!dict(p)||!integer(p.last)||p.last<1||p.last>25||
-       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path','mode','stage','favorites','worlds','calendar','examMedal','journey'].includes(k))||
+       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path','mode','stage','favorites','worlds','calendar','examMedal','journey','look','owned','extra','easy','known'].includes(k))||
        (p.mode!==undefined&&!['','zero','course','exam'].includes(p.mode))||
        (p.stage!==undefined&&(typeof p.stage!=='string'||!/^[a-z]{0,20}$/.test(p.stage)))||
        (p.examMedal!==undefined&&typeof p.examMedal!=='boolean')||
@@ -96,6 +97,11 @@ async function handle(request,{DB}){
        (p.furigana!==undefined&&typeof p.furigana!=='boolean')||
        !map(p.kana,(x,k)=>x===true&&/^(?:[ぁ-ゖ][ゃゅょ]?|[ァ-ヶ][ャュョ]?|ー)$/.test(k))||
        !map(p.zero,(x,k)=>integer(x)&&x<=100&&/^[1-9]\d?$/.test(k))||
+       !map(p.owned,(x,k)=>x===true&&Object.values(slots).some(ids=>ids.includes(k)))||
+       !map(p.look,(x,k)=>Object.hasOwn(slots,k)&&slots[k].includes(x)&&p.owned?.[x]===true)||
+       (p.easy!==undefined&&typeof p.easy!=='boolean')||
+       !map(p.known,(x,k)=>typeof x==='boolean'&&/^[一-龠々]{1,10}$/.test(k))||
+       !map(p.extra,(x,k)=>x===true&&/^(?:read(?:[1-9]|1\d|2[0-5])-2[0-4]|(?:gap|order)(?:[1-9]|1\d|2[0-5])-extra2[0-4]0|translation(?:[1-9]|1\d|2[0-5])-extra2[0-4]1)$/.test(k))||
        !map(p.journey,(x,k)=>integer(x)&&(/^w[0-9]$/.test(k)?x<=5:/^m(?:[1-9]|[1-3]\d|4[0-8])-[0-6]$/.test(k)&&x<=100))||
        !map(p.zeroWrong,(x,k)=>x===true&&/^\d{1,2}-(read|sign|meaning|word|build|trip)-\d{1,2}$/.test(k))||
        !map(p.path,(x,k)=>x===true&&k.length<=100&&/^(?:(?:mix|exam):(?:[1-9]|1\d|2[0-5]):)?(?:v\d{1,2}:[^:]+:[01]|(?:order|translation|gap|part|verb|contrast|detect|listen|audio|talk|scene|read)\d{1,3}-(?:extra)?\d+(?:-\d+)?)$/.test(k))||

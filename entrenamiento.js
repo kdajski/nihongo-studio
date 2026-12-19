@@ -18,7 +18,8 @@ function taskText(c,multi){
   case 'gap':return 'Escribe en japonés solo la parte que falta en ＿＿. Usa la traducción como guía.'
   case 'translation':return 'Traduce la frase completa al '+(c.rev?'japonés. Puedes usar kana o kanji.':'español. Conserva el sentido y el tiempo verbal.')
   case 'audio':return 'Escucha y escribe la frase completa en japonés. Puedes usar kana o kanji y repetir el audio.'
-  case 'read':return 'Lee el texto en japonés y elige la respuesta a la pregunta según lo que dice.'
+  case 'read':if(c.bonus)return 'Lee la frase en japonés y elige su traducción al español.'
+   return 'Lee el texto en japonés y elige la respuesta a la pregunta según lo que dice.'
   case 'listen':return 'Escucha a las dos personas y elige la respuesta correcta en español.'
   case 'talk':return 'Responde a la pregunta en japonés. Expresa lo que dice la frase en español.'
   case 'scene':return choose+' en japonés tu respuesta para cumplir el objetivo de este turno.'
@@ -197,7 +198,7 @@ function exercises(raw){
  const tab=(label,link,on)=>'<a href="#ejercicios'+link+'" '+(on?'aria-current="page"':'')+'>'+label+'</a>'
  view.innerHTML=page('練習','Ejercicios',topics?unit?'Cada misión del tema '+num(unit)+' vale dos estrellas.':'Elige una lección para practicar solo lo que has estudiado.':'Sigue las misiones o elige una actividad y combina los temas que quieras.')+
   '<nav class="tabs activityTabs" aria-label="Ejercicios">'+tab('Tipos de ejercicios','',!topics)+tab('Ejercicios por tema','/temas',topics)+'</nav>'+
-  (unit?'<div class="split topicTools">'+action('Los 25 temas','ejercicios/temas','ghost')+(unit<25?action('Tema '+num(unit+1),'ejercicios/'+(unit+1),'ghost'):'')+'</div>'+pathCard(unit,true)+activityCards(unit)+questLink(unit):
+  (unit?'<div class="split topicTools">'+action('Los 25 temas','ejercicios/temas','ghost')+(unit<25?action('Tema '+num(unit+1),'ejercicios/'+(unit+1),'ghost'):'')+'</div>'+pathCard(unit,true)+extraRounds(unit)+activityCards(unit)+questLink(unit):
   topics?exerciseTopics():compactLinks(quickCards(),shortcut('scene','talk','Diálogos','Practica situaciones reales'),toExam())+activityCards()+shortcuts(reviewTile(),examLink(),shortcut('escritura','pen','Escritura','Dibuja kanji a mano')))
 }
 

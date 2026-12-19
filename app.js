@@ -23,7 +23,6 @@ function comparePictures(unit){
   '</div><div aria-live="polite">'+cards.map(panel).join('')+'</div></section>'
 }
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const ruby=s=>bare(s).replace(/([一-龠々]+)\(([^)]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>')
 const paths={
  star:'M12 2l3 6.5 7 .9-5 5 .9 7-5.9-3.5L6 21.4l1-7-5-5 7-.9Z',
  palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6.5 17 3 12 3ZM7 12h.2M10 8h.2M15 8h.2',
@@ -43,10 +42,13 @@ const page=(tag,title,sub)=>'<div class="page"><span class="micro">'+tag+'</span
 const section=(title,extra='')=>'<div class="section split"><h2>'+title+'</h2>'+extra+'</div>'
 const track=p=>'<div class="track"><i style="width:'+Math.min(100,p)+'%"></i></div>'
 const days=()=>{const d=new Date();return [d.getFullYear(),num(d.getMonth()+1),num(d.getDate())].join('-')}
-let P={journey:{},mode:'',stage:'',favorites:{},worlds:{},calendar:null,examMedal:false,path:{},kana:{},zero:{},zeroWrong:{},seals:{},last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
+let P={easy:false,known:{},extra:{},owned:{},look:{},journey:{},mode:'',stage:'',favorites:{},worlds:{},calendar:null,examMedal:false,path:{},kana:{},zero:{},zeroWrong:{},seals:{},last:1,goal:15,seen:{},cards:{},wrong:{},stats:{},dates:{},exam:[],recent:[],furigana:true}
 let localOnly=location.protocol==='file:',notice,timer,S,saving=false,dirty=false,blocked=false
 try{Object.assign(P,JSON.parse(user?user.progress:localStorage.getItem('nihongo_guest_v2')||'{}'))}catch{blocked=true}
 recoverPath(P)
+applyLook()
+$('easy').onclick=toggleReading
+updateReading()
 const completed=unit=>missionProgress(unit,P).complete
 function toast(msg){$('toast').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('toast').textContent='',4000)}
 async function post(path,payload){
@@ -320,7 +322,7 @@ function examSetup(){
  ])+'<div class="stack" id="examExtras" hidden><label class="row"><input type="checkbox" id="includeAudio" checked> Incluir dictados</label><p>Sin opciones ni fichas para ordenar. La corrección compara tus respuestas con los modelos al final. Puedes desactivar el conversor de rōmaji si usas un teclado japonés.</p></div></div>'
 }
 function detectPrompt(c,exam){
- return '<div class="detect"><div class="row wrap">'+c.fragments.map((piece,i)=>'<button type="button" lang="ja" data-fragment="'+i+'" aria-pressed="false">'+(exam?plain(piece):ruby(piece))+'</button>').join('')+'</div><p>'+c.hint+'</p><small role="status" id="findPrompt">1 · Selecciona la parte que cambiarías.</small></div>'
+ return '<div class="detect"><div class="row wrap">'+c.fragments.map((piece,i)=>'<button type="button" lang="ja" data-fragment="'+i+'" aria-pressed="false">'+(ruby(piece,exam))+'</button>').join('')+'</div><p>'+c.hint+'</p><small role="status" id="findPrompt">1 · Selecciona la parte que cambiarías.</small></div>'
 }
 function bindDetect(c){
  const parts=[...view.querySelectorAll('[data-fragment]')]
@@ -359,7 +361,7 @@ function tutorHint(c){
  return '<details class="hintCard"><summary>Pedir una pista</summary><p>'+escapeHTML(clue)+'</p>'+(specialDeck(c)?'':'<a href="#tema/'+c.unit+'" target="_blank" rel="noopener">Consultar el tema '+num(c.unit)+' ↗</a>')+'</details>'
 }
 
-function lessonGrid(ls){return '<div class="grid">'+ls.map(l=>'<a class="card lesson" href="#tema/'+l.unit+'">'+lessonPic(l.unit,0,'cover')+'<div class="split"><span class="micro">Tema '+num(l.unit)+'</span>'+(completed(l.unit)?'<span class="done">'+icon('check')+' Completado</span>':P.seen[l.unit]?'<small>Leído</small>':'')+'</div><h3>'+l.title+'</h3><p>'+guides[l.unit-1].goal+'</p><b lang="ja">'+l.pattern+'</b><small>'+vocab.filter(w=>w.unit===l.unit).length+' palabras · '+l.examples.length+' ejemplos · '+questCount(l.unit)+'/12 sellos</small>'+missionMeter(l.unit)+'</a>').join('')+'</div>'}
+function lessonGrid(ls){return '<div class="grid">'+ls.map(l=>'<a class="card lesson" href="#tema/'+l.unit+'">'+lessonPic(l.unit,0,'cover')+'<div class="split"><span class="micro">Tema '+num(l.unit)+'</span>'+(completed(l.unit)?'<span class="done">'+icon('check')+' Completado</span>':P.seen[l.unit]?'<small>Leído</small>':'')+'</div><h3>'+l.title+'</h3><p>'+guides[l.unit-1].goal+'</p><b lang="ja">'+rich(l.pattern)+'</b><small>'+vocab.filter(w=>w.unit===l.unit).length+' palabras · '+l.examples.length+' ejemplos · '+questCount(l.unit)+'/12 sellos</small>'+missionMeter(l.unit)+'</a>').join('')+'</div>'}
 function answerSound(c){
  return sound(c.context||c.audio,c.m==='scene'?sceneVoice(c.scene,true):c.m==='talk'?'B':c.m==='listen'?'AB':'')
 }
@@ -373,7 +375,7 @@ view.addEventListener('click',e=>{const el=e.target.closest('[data-say]');if(el)
 function furigana(){return '<label class="row"><input type="checkbox" id="fur" '+(P.furigana?'checked':'')+'> Furigana</label>'}
 function bindFur(){if($('fur'))$('fur').onchange=e=>{P.furigana=e.target.checked;document.documentElement.classList.toggle('hide',!P.furigana);save()}}
 
-const rich=s=>ruby(escapeHTML(s).replace(/\*([^*]+)\*/g,'<strong>$1</strong>'))
+const rich=s=>ruby(escapeHTML(s).replace(/\*([^*]+)\*/g,'<strong>$1</strong>'),false,true)
 const sections=['Guía','Ejemplos','Vocabulario','Ejercicios']
 const tabs=['guia','ejemplos','vocabulario','practica']
 function conjugations(unit){
@@ -388,7 +390,7 @@ function guide(l,g){
  return '<div class="guide"><div class="stack"><div class="card model"><div class="split"><span class="micro">Frase paso a paso</span>'+sound(sample)+'</div>'+lessonPic(l.unit,0,'cover')+'<div class="pieces">'+
  g.parts.map(([s,label],i)=>'<div class="tone'+i+'"><b lang="ja">'+ruby(s)+'</b><span>'+label+'</span></div>').join('')+
  '</div><div class="meaning">'+g.translation+'</div></div><div class="card steps"><h2>Cómo se construye</h2><ol>'+
- g.steps.map(([caption,s],i)=>'<li><h3>'+caption+'</h3>'+lessonPic(l.unit,i+1,'stepPic')+'<p>'+rich(s)+'</p></li>').join('')+
+ g.steps.map(([caption,s],i)=>'<li><h3>'+rich(caption)+'</h3>'+lessonPic(l.unit,i+1,'stepPic')+'<p>'+rich(s)+'</p></li>').join('')+
  '</ol>'+conjugations(l.unit)+'<div class="pictureLink">'+action('Practicar con dibujos','visual/'+l.unit,'ghost')+'</div></div></div><div class="stack guide-side"><div class="card quick"><div class="row"><span class="miniIcon">'+icon('target')+'</span><h2>Prueba rápida</h2></div>'+lessonPic(l.unit,4,'quickPic')+'<p>'+rich(g.question)+'</p><div id="options" class="stack">'+
  shuffle(g.options).map((s,i)=>'<button data-answer="'+escapeHTML(s)+'"><span>'+('ABC'[i])+'</span><b>'+rich(s)+'</b></button>').join('')+
  '</div><div id="why" role="status"></div></div><div class="note"><strong>'+icon('book')+' Recuerda</strong><p>'+rich(l.note)+'</p></div>'+comparePictures(l.unit)+'</div></div>'
@@ -424,8 +426,8 @@ function examples(l,g){
  l.examples.map((e,i)=>'<div class="card illustrated">'+dibujos.scene(dibujos.phrases[l.unit-1][i],l.unit)+'<div><span class="micro">'+num(i+1)+(e.ask?' · Diálogo':' · Frase')+'</span>'+(e.ask?line(e.ask,g.questions[dialog++],'A'):'')+line(e.jp,e.es,e.ask?'B':'')+(e.tip?'<small>'+e.tip+'</small>':'')+'</div></div>').join('')+'</div>'
 }
 function glossary(terms,unit){
- return '<div class="split tools"><input type="search" id="searchWords" placeholder="Buscar en japonés o español" aria-label="Buscar vocabulario">'+action('Practicar palabras','vocab/'+unit,'ghost')+'</div><div class="card glossary">'+
- terms.map(w=>'<div class="vrow">'+dibujos.scene(dibujos.word(unit,w.h),unit,'','mini')+'<div><b lang="ja">'+w.h+'</b><p>'+w.es.split('/').join(' · ')+'</p></div>'+sound(w.h)+bookmark(pool.vocab.find(c=>!c.rev&&c.unit===unit&&c.q===w.h))+'</div>').join('')+'<p id="noWords" hidden>No hay palabras que coincidan.</p></div>'
+ return '<div class="split tools"><input type="search" id="searchWords" placeholder="Buscar en japonés o español" aria-label="Buscar vocabulario">'+action('Practicar palabras','vocab/'+unit,'ghost')+'</div><div class="split wrap wordNav"><strong>Esencial · '+terms.length+'</strong><button class="ghost" id="jumpExtras"></button></div><div class="card glossary">'+
+ terms.map(w=>'<div class="vrow">'+dibujos.scene(dibujos.word(unit,w.h),unit,'','mini')+'<div><b lang="ja">'+w.h+'</b><p>'+w.es.split('/').join(' · ')+'</p></div>'+sound(w.h)+bookmark(pool.vocab.find(c=>!c.rev&&c.unit===unit&&c.q===w.h))+'</div>').join('')+'<p id="noWords" hidden>No hay palabras que coincidan.</p></div>'+wordExtras(unit)
 }
 function reader(unit,tab){
  const l=lessons[unit-1],g=guides[unit-1],terms=vocab.filter(w=>w.unit===unit)
@@ -437,7 +439,7 @@ function reader(unit,tab){
  (P.last!==unit||startingMode(P)!=='course'?'<button class="ghost follow" data-follow="'+unit+'">Estudiar este tema en Hoy '+icon('arrow')+'</button>':'')+
  (idx!==3?missionMeter(unit,true):'')+
  '<div class="tabs">'+sections.map((s,i)=>'<a href="#'+target(i)+'" '+(i===idx?'aria-current="page"':'')+'>'+icon(['book','cards','audio','pen'][i])+s+([1,2].includes(i)?'<span>'+(i===1?l.examples.length:terms.length)+'</span>':'')+'</a>').join('')+'</div>'+
- (idx===0?guide(l,g):idx===1?examples(l,g):idx===2?glossary(terms,unit):pathCard(unit,true)+activityCards(unit))+
+ (idx===0?guide(l,g):idx===1?examples(l,g):idx===2?glossary(terms,unit):pathCard(unit,true)+extraRounds(unit)+activityCards(unit))+
  (idx===0||idx===3?questLink(unit):'')+
  '<div class="split footLesson">'+(idx<3?action('Ver '+sections[idx+1].toLowerCase(),target(idx+1)):'')+
  (completed(unit)?action(unit===25?'Volver al curso':'Continuar al tema '+num(unit+1),unit===25?'curso':'tema/'+(unit+1)):
@@ -445,15 +447,7 @@ function reader(unit,tab){
  bindFur()
  if(idx===0)bindQuick(g)
  if(idx===1)$('translate').onchange=e=>$('reader').classList.toggle('jpOnly',!e.target.checked)
- if(idx===2)$('searchWords').oninput=e=>{
-  const q=norm(e.target.value)
-  let found=0
-  view.querySelectorAll('.glossary .vrow').forEach((row,i)=>{
-   row.hidden=!norm(terms[i].h+terms[i].es).includes(q)
-   if(!row.hidden)found++
-  })
-  $('noWords').hidden=found>0
- }
+ if(idx===2)bindTerms(terms)
 
 }
 function progress(){
@@ -560,7 +554,7 @@ function setup(m,unit,anki=false){
 }
 function begin(deck,settings){
  if(!deck.length)return toast('No hay preguntas pendientes.')
- if(settings.path)followTopic(settings.path,settings.m)
+ if(settings.extra||settings.path)followTopic(settings.extra||settings.path,settings.m)
  else if((settings.quest||settings.m==='mix'||Object.hasOwn(pool,settings.m))&&!specialDeck(deck[0])&&settings.items.every(c=>c.unit===deck[0].unit))followTopic(deck[0].unit,settings.m)
  S={deck,settings,pos:0,results:[],start:Date.now(),checked:false}
  clearInterval(timer);window.scrollTo(0,0);draw()
@@ -587,7 +581,7 @@ function orderBlocks(c,exam){
  }
  for(const s of tokens){
   const btn=document.createElement('button')
-  btn.type='button';btn.lang='ja';btn.innerHTML=exam?plain(s):ruby(s)
+  btn.type='button';btn.lang='ja';btn.innerHTML=ruby(s,exam)
   btn.onclick=()=>{
    if(S.checked)return
    if(btn.parentNode===bank){picked.push(btn);line.append(btn)}
@@ -610,8 +604,8 @@ function comparison({c,ans}){
 }
 function correction(r){
  const {c,mark}=r
- const detail=(c.dialog?transcript(c):'')+'<div class="modelLine">'+escapeHTML(c.detail)+'</div>'
- const rule='<p>'+escapeHTML(answerRule(c))+'</p>'
+ const detail=(c.dialog?transcript(c):'')+'<div class="modelLine">'+(modelReading(c))+'</div>'
+ const rule='<p>'+(c.m==='kanji'?escapeHTML(answerRule(c)):rich(answerRule(c)))+'</p>'
  if(mark===1)return detail+'<details><summary>Ver explicación</summary>'+rule+'</details>'
  const label=c.m==='listen'?'Qué debes escuchar':c.m==='read'?'La pista en el texto':c.m==='vocab'||c.m==='kanji'?'Cómo recordarlo':'Cómo se hace'
  return comparison(r)+'<p class="why">'+escapeHTML(diagnose(r))+'</p><div class="method"><strong>'+label+'</strong>'+rule+(c.source||c.dialog||c.m==='scene'||c.m==='visual'?detail:'')+'</div>'
@@ -655,12 +649,12 @@ function draw(){
  const pair=c.answer.length===2,opts=multi?choices(c,o.items):[]
  const hasKana=!order&&!multi&&c.jp
  const custom=c.m==='detect'?detectPrompt(c,o.minutes):c.m==='scene'?scenePrompt(c):c.m==='listen'?listeningPrompt(c):''
- const title=(o.path?'Misión · ':'')+(o.quest?'Reto ilustrado':typeName(c.m))+' · '+(c.m==='count'?counting[c.unit-1][0]:k?'Lección '+c.unit:'Tema '+c.unit)
+ const title=(o.extra?'Extra · ':o.path?'Misión · ':'')+(o.quest?'Reto ilustrado':typeName(c.m))+' · '+(c.m==='count'?counting[c.unit-1][0]:k?'Lección '+c.unit:'Tema '+c.unit)
  view.innerHTML='<div class="session stack"><div class="split"><button class="ghost" id="quit">← Salir</button><small>'+title+'</small>'+(o.minutes?'<b class="num" id="clock"></b>':furigana())+'</div><div class="card quiz"><div class="split"><strong>Pregunta '+(pos+1)+' de '+deck.length+'</strong><small id="score">'+(o.minutes?examLevels[o.difficulty||0]:score()+(score()===1?' punto':' puntos'))+'</small></div><div id="bar">'+track(100*pos/deck.length)+'</div>'+(o.plan?'<p class="coachCue">'+icon('target')+' '+escapeHTML(o.plan.reasons.get(c.key))+'</p>':'')+'<div class="question"><p class="taskText">'+escapeHTML(taskText(c,multi))+'</p>'+verbGuide(c,o.minutes)+exercisePic(c,o.minutes)+(c.m==='visual'?'':custom||(
  (audio?'<div class="row"><button class="action" data-say="'+c.audio+'">'+icon('audio')+' Escuchar</button><button data-say="'+c.audio+'" data-slow="1">Lento</button></div>':
- (c.passage?'<div class="passage" lang="ja">'+(o.minutes?plain(c.passage):ruby(c.passage))+'</div>':'')+'<h2 class="'+(k&&!c.rev||c.m==='count'?'big':'')+'">'+(o.minutes?plain(c.q):ruby(c.q))+'</h2>')+
+ (c.passage?'<div class="passage" lang="ja">'+(ruby(c.passage,o.minutes))+'</div>':'')+'<h2 class="'+(k&&!c.rev||c.m==='count'?'big':'')+'">'+(ruby(c.q,o.minutes))+'</h2>')+
  (c.hint?'<p>'+c.hint+'</p>':'')+(c.context&&!c.rev?'<small>En '+c.context+' · '+c.detail.split(' · ').at(-1)+'</small>':'')+(pair&&c.context&&/^[一-龠][ぁ-ん]+$/.test(c.context)?'<small>El kanji va delante de '+c.context.slice(1)+'</small>':'')+(c.m==='talk'?sound(plain(c.q),'A'):c.passage&&!o.minutes?sound(c.audio):'')))+'</div>'+
- '<form id="answerForm">'+(order?orderMarkup:multi?'<div class="grid answers'+(c.options?' contextual':'')+(['scene','visual'].includes(c.m)?' sceneAnswers':'')+'">'+opts.map((opt,i)=>'<button type="button" data-i="'+i+'">'+(c.options?(o.minutes?plain(opt):ruby(opt)):opt)+'</button>').join('')+'</div>':
+ '<form id="answerForm">'+(order?orderMarkup:multi?'<div class="grid answers'+(c.options?' contextual':'')+(['scene','visual'].includes(c.m)?' sceneAnswers':'')+'">'+opts.map((opt,i)=>'<button type="button" data-i="'+i+'">'+(c.options?(ruby(opt,o.minutes)):opt)+'</button>').join('')+'</div>':
  '<div class="row inputs">'+inputBox(inputLabel(c),0,c.jp)+(pair?inputBox('Kanji',1,false):'')+'</div>'+
  (hasKana?'<label class="row"><input type="checkbox" id="convert" '+(o.rom?'checked':'')+'> Convertir rōmaji en hiragana</label>':''))+
  (pair&&!multi?'<details id="pen" '+(o.draw?'open':'')+'><summary>Dibujar kanji</summary><div id="drawing"></div></details>':'')+'<div class="hidebox" id="feedback" aria-live="polite"></div><div class="split actions"><button class="ghost" type="button" id="skip">No lo sé</button><button class="action end" id="next" '+(multi?'style="display:none"':'')+'>'+(o.minutes?'Responder':'Comprobar')+'</button></div></form></div></div>'
@@ -740,6 +734,7 @@ function draw(){
  if(inputs.length&&innerWidth>700)inputs[0].focus({preventScroll:true})
 }
 function creditMission(c){
+ if(c.bonus&&(c.m!=='translation'||c.rev))P.extra[c.key]=true
  if(specialDeck(c))return
  const o=S.settings
  addPathMark(P,c,o.m==='exam'&&!o.minutes?'':o.m)
@@ -771,10 +766,11 @@ function finish(expired=false){
  const storyEnd=o.story?'<div class="card stack storyEnd"><h2>'+o.story.name+'</h2><div class="row"><b lang="ja">'+ruby(o.story.end)+'</b>'+sound(plain(o.story.end),sceneVoice(scenes.indexOf(o.story)))+'</div><p>'+(errors.length?'Repasa el modelo para completar el objetivo.':o.story.summary)+'</p>'+action('Más situaciones','scene','ghost')+'</div>':''
  view.innerHTML=page((expired?'Tiempo agotado':'Sesión terminada')+(o.minutes?' · '+examLevels[o.difficulty||0]:''),score()+' / '+deck.length+(deck.length===1?' punto':' puntos'),Math.round(100*score()/deck.length)+' % · '+errors.length+' para repasar')+worldEnd+
  (o.day?'<div class="card worldEnd split"><b>✓ Ronda de estudio completada</b>'+action('Mi calendario','plan','ghost')+'</div>':'')+
- '<div class="row wrap">'+(errors.length?'<button class="action" id="retry">Repasar fallos</button>':'')+(o.path?action('Volver a la guía','tema/'+o.path,'ghost'):o.quest?action('Volver al tema','tema/'+o.quest,'ghost'):'<button id="restart">Nueva ronda</button>'+action('Hoy','inicio','ghost'))+'</div>'+(o.path?missionResult(o.path,o.m):'')+(topic?pathCard(topic):'')+(o.quest?questLink(o.quest):'')+storyEnd+(o.plan?planOutro():'')+(o.minutes?examReport(results):'')+section(o.anki?'Tus tarjetas':'Corrección')+results.map(o.anki?ankiResult:report).join('')
+ '<div class="row wrap">'+(errors.length?'<button class="action" id="retry">Repasar fallos</button>':'')+(o.path?action('Volver a la guía','tema/'+o.path,'ghost'):o.quest?action('Volver al tema','tema/'+o.quest,'ghost'):'<button id="restart">Nueva ronda</button>'+action('Hoy','inicio','ghost'))+'</div>'+(o.path?missionResult(o.path,o.m):'')+(o.extra?extraRounds(o.extra):'')+(topic?pathCard(topic):'')+(o.quest?questLink(o.quest):'')+storyEnd+(o.plan?planOutro():'')+(o.minutes?examReport(results):'')+section(o.anki?'Tus tarjetas':'Corrección')+results.map(o.anki?ankiResult:report).join('')
  if($('retry'))$('retry').onclick=()=>begin(errors.map(r=>r.c),{...o,minutes:o.path?o.minutes:0,plan:null,story:null,world:0,day:null})
  if($('restart'))$('restart').onclick=()=>{
-  if(o.world)begin(worldDeck(o.world),o)
+  if(o.extra)playChallenge(o.extra,o.m)
+  else if(o.world)begin(worldDeck(o.world),o)
   else if(o.quick)quickKanji()
   else if(o.m==='revision')begin(revisionCards(P,days()),{...o,day:days()})
   else route()
@@ -784,7 +780,7 @@ function finish(expired=false){
 function review(m){
  const errors=m==='errores',items=errors?missed():pending()
  view.innerHTML=page('Repaso',errors?'Mis errores':'Kanji pendientes',errors?'Aquí se quedan las respuestas fallidas y parciales hasta que las aciertes.':'Tarjetas cuyo intervalo de repaso ya ha terminado.')+
- (items.length?'<button class="action" id="startReview">Repasar '+items.length+(items.length===1?' pregunta':' preguntas')+'</button>'+section('Para practicar')+items.map(c=>'<div class="vrow"><div><b>'+typeName(c.m)+' · '+c.unit+'</b><p>'+c.detail+'</p></div>'+answerSound(c)+'</div>').join(''):'<div class="card stack"><h2>Todo al día</h2>'+action('Elegir otros ejercicios','ejercicios')+'</div>')
+ (items.length?'<button class="action" id="startReview">Repasar '+items.length+(items.length===1?' pregunta':' preguntas')+'</button>'+section('Para practicar')+items.map(c=>'<div class="vrow"><div><b>'+typeName(c.m)+' · '+c.unit+'</b><p>'+modelReading(c)+'</p></div>'+answerSound(c)+'</div>').join(''):'<div class="card stack"><h2>Todo al día</h2>'+action('Elegir otros ejercicios','ejercicios')+'</div>')
  if(items.length)$('startReview').onclick=()=>begin(shuffle(items),{m,items,rom:true,manual:true})
 }
 view.addEventListener('click',e=>{
@@ -848,6 +844,7 @@ function route(){
    ['¿Cómo funciona el profesor?','Tu plan diario se adapta a tus últimas 100 respuestas, los errores pendientes y los repasos que ya tocan. Utiliza reglas locales. Solo se guardan referencias de ejercicios y puntuaciones en el historial reciente. Puedes ajustar la cantidad o dejar los audios para otro momento.'],
    ['¿Cómo preparo un examen por bloques?','Elige Mixto, Difícil o Redacción. Los dos últimos son de escritura y permiten quitar los dictados. En Simulacro elige una de las cinco franjas de temas. Cada ronda reparte las preguntas entre los cinco temas. Verás el resultado de cada uno al terminar.'],
    ['¿Cómo practico situaciones reales?','Busca Conversaciones simuladas en Ejercicios. Responde en tres turnos eligiendo opciones o escribiendo. En Comprensión auditiva puedes usar la transcripción si falta la voz japonesa.'],
+   ['¿Qué hace el botón 漢 → あ?','Activa la lectura fácil para ver el hiragana en grande y los kanji nuevos encima. Puedes cambiarla en plena pregunta. Las palabras acertadas en Kanji conservan su escritura. En Vocabulario no esencial también puedes marcarlas a mano. Los ejercicios de reconocimiento de kanji no muestran la respuesta.'],
    ['¿Cómo cambio los colores?','Pulsa la paleta de la parte superior, junto al perfil. Elige uno de los cinco estilos, incluido Yoru para estudiar de noche. Se recuerda en este navegador, también en modo invitado.'],
    ['¿Puedo dibujar con el dedo?','En Desde cero abre Letras y toca un signo. Sigue los trazos en orden, levanta el dedo entre ellos y repite solo los que fallen. El katakana tiene su propio mapa opcional. En Kanji, elige Dibujar kanji como respuesta. Escribe la lectura y dibuja cada carácter en su cuadrícula. Toca una de las seis sugerencias para insertarla. En Escritura puedes practicar sin puntuación y ver el orden de los trazos.'],
    ['¿Cómo escribo en japonés?','Con el conversor activo, escribe gakkou para がっこう y shashin para しゃしん. Para ん antes de una vocal usa un apóstrofo. Escribe ha para は, he para へ y wo para を. También puedes usar el teclado japonés de tu dispositivo.'],

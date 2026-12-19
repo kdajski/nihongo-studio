@@ -135,11 +135,11 @@ function home(){
  section('Atajos','<a class="streak" href="#progreso">'+icon('star')+streak+(streak===1?' día':' días')+' de racha</a>')+
  (zero?shortcuts(shortcut('cero/tabla','pencil','Letras y trazos','Practica a mano'),shortcut('cero/katakana','book','Katakana','Ruta opcional'),shortcut('curso/elegir','school','Pasar al curso','Elegir tema')):
  shortcuts(quickCards(),shortcut('curso','openBook','Consultar otro tema','Sin perder tu misión actual'),toExam()))+
- '<div class="row wrap todayLinks">'+action('Cambiar mi ruta','empezar','ghost')+(P.calendar&&link!=='plan'?action('Mi examen','plan','ghost'):'')+action('Mi diccionario','diccionario','ghost')+'</div>'
+ '<div class="row wrap todayLinks">'+(zero?wallet(false):'')+action('Cambiar mi ruta','empezar','ghost')+(P.calendar&&link!=='plan'?action('Mi examen','plan','ghost'):'')+action('Mi diccionario','diccionario','ghost')+'</div>'
 }
 function morePage(){
  view.innerHTML=page('Nihongo Studio','Más','Tus herramientas, resultados y preferencias.')+
- shortcuts(fromZero(),shortcut('escritura','pencil','Escritura a mano','Dibuja y reconoce kanji'),shortcut('kanji','card','Kanji','Mazos, Anki y escritura'),
+ shortcuts(fromZero(),shortcut('cero/tienda','sensei','Tienda de Miko',coins(P)+' monedas · Mi armario'),shortcut('escritura','pencil','Escritura a mano','Dibuja y reconoce kanji'),shortcut('kanji','card','Kanji','Mazos, Anki y escritura'),
  openBook(),shortcut('diccionario','book','Mi diccionario','Palabras, kanji y expresiones'),shortcut('scene','talk','Diálogos','Practica en situaciones reales'),
  toExam(),examLink(),shortcut('progreso','trophy','Progreso','Rachas, logros y resultados'),
  shortcut('ayuda','help','Ayuda','Cómo estudiar y resolver dudas'),shortcut('empezar','map','Cambiar mi ruta','Desde cero, curso o examen'))+
@@ -174,7 +174,7 @@ function worldsPage(pick){
    if(!visible.length)return ''
    const won=P.worlds[w]>=4,count=list.filter(l=>progress[l.unit-1].complete).length
    return '<details class="card world" '+(q||$('unread').checked||current===w?'open':'')+'><summary>'+zeroPic({pic:worldPics[i]},w)+'<span><small>Mundo '+w+' · Temas '+num(w*5-4)+'–'+num(w*5)+'</small><strong>'+title+'</strong><small>'+count+' / 5 temas'+(won?' · ✓ Reto superado':'')+'</small></span>'+icon('chev')+'</summary>'+
-    (pick?'<div class="grid shortcutGrid">'+visible.map(l=>'<button class="card shortcut" data-follow="'+l.unit+'">'+zeroPic({pic:topicArt[l.unit-1]},l.unit)+'<span><strong>'+num(l.unit)+' · '+l.title+'</strong><small>'+l.pattern+'</small></span>'+icon('chev')+'</button>').join('')+'</div>':lessonGrid(visible))+
+    (pick?'<div class="grid shortcutGrid">'+visible.map(l=>'<button class="card shortcut" data-follow="'+l.unit+'">'+zeroPic({pic:topicArt[l.unit-1]},l.unit)+'<span><strong>'+num(l.unit)+' · '+l.title+'</strong><small>'+rich(l.pattern)+'</small></span>'+icon('chev')+'</button>').join('')+'</div>':lessonGrid(visible))+
     (pick?'':'<div class="split worldEnd"><div><strong>Reto del mundo '+w+'</strong><small>Una pregunta por tema · Consigue 4 de 5'+(P.worlds[w]!==undefined?' · Récord '+P.worlds[w]+'/5':'')+'</small></div><button class="action" data-world="'+w+'">'+(won?'Repetir':'Jugar')+icon('arrow')+'</button></div>')+'</details>'
   }).join('')||'<p role="status">No hay temas con esos filtros.</p>'
  }
@@ -220,7 +220,7 @@ function grammar(){
   $('grammarCount').textContent=found.length+(found.length===1?' tema':' temas')
   $('grammarResults').innerHTML=found.map(l=>{
    const e=l.examples.find(e=>grammarNorm(e.jp).includes(grammarNorm(q)))||l.examples[0]
-   return '<article class="card stack"><div class="split"><span class="micro">Tema '+num(l.unit)+' · '+l.title+'</span>'+action('Ver guía','tema/'+l.unit,'ghost')+'</div><h2 lang="ja">'+l.pattern+'</h2><p>'+rich(l.explain)+'</p><div class="split sampleSentence"><div><b lang="ja">'+ruby(e.jp)+'</b><p>'+e.es+'</p></div>'+sound(plain(e.jp))+'</div><div class="row wrap">'+action('Probar con huecos','gap/'+l.unit,'ghost')+action('Ver misiones','tema/'+l.unit+'/practica','ghost')+'</div></article>'
+   return '<article class="card stack"><div class="split"><span class="micro">Tema '+num(l.unit)+' · '+l.title+'</span>'+action('Ver guía','tema/'+l.unit,'ghost')+'</div><h2 lang="ja">'+rich(l.pattern)+'</h2><p>'+rich(l.explain)+'</p><div class="split sampleSentence"><div><b lang="ja">'+ruby(e.jp)+'</b><p>'+e.es+'</p></div>'+sound(plain(e.jp))+'</div><div class="row wrap">'+action('Probar con huecos','gap/'+l.unit,'ghost')+action('Ver misiones','tema/'+l.unit+'/practica','ghost')+'</div></article>'
   }).join('')||'<p>Prueba con otra forma o con el número del tema.</p>'
  }
  $('grammarQuery').oninput=show
@@ -269,6 +269,7 @@ function studyClick(e){
  const b=e.target.closest('button')
  if(!b)return
  const {fav,world,follow,do:task}=b.dataset
+ if(b.dataset.roundtype)return playChallenge(+b.dataset.lesson,b.dataset.roundtype)
  if(fav){
   if(P.favorites[fav])delete P.favorites[fav];else P.favorites[fav]=true
   save()

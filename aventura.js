@@ -131,7 +131,7 @@ function zeroMap(kata=false,area=nextIsland(kata)){
  const wrong=zeroErrors(kata).length
  const passport='cero/pasaporte'+(kata?'/katakana':'')
  const dock=route.map((a,i)=>'<a href="#'+islandMap(a)+'" aria-label="Mundo '+(i+1)+' · '+islands[a][0]+'" '+(a===area?'aria-current="page"':'')+'>'+stampPic(a)+'<b>'+(hasStamp(a)?'✓':i+1)+'</b></a>').join('')
- view.innerHTML='<div class="trip stack" style="--place:'+accent+'"><div class="split tripBar"><b>'+(kata?'Katakana · opcional':'Viaje con Miko')+'</b><a href="#'+passport+'">'+icon('book')+' Pasaporte · '+earned+'/'+route.length+'</a></div>'+
+ view.innerHTML='<div class="trip stack" style="--place:'+accent+'"><div class="split tripBar">'+wallet(kata)+'<a href="#'+passport+'">'+icon('book')+' Pasaporte · '+earned+'/'+route.length+'</a></div>'+
  '<section class="tripHero"><div><span class="micro">Mundo '+number+' de '+route.length+' · '+(kata?'Katakana':area<8?'Hiragana':'Primeras frases')+'</span><h1>'+title+'</h1><p>'+(passed?'¡Sello conseguido! Vuelve a jugar o sigue tu viaje.':intro)+'</p>'+action(label,link)+'</div>'+mapArt(area)+'</section>'+
  '<nav aria-label="Mundos" class="tripDock">'+dock+'</nav>'+
  '<div class="tripColumns"><section class="trail"><div class="split"><h2>Tu camino</h2><small>'+levels.filter(zeroPassed).length+' de '+levels.length+' niveles</small></div>'+
@@ -143,7 +143,7 @@ function zeroMap(kata=false,area=nextIsland(kata)){
  '<section class="tripSide stack"><div class="card stack"><div class="split"><h3>Mi viaje</h3><span class="zmedal">★ '+stars+' / '+path.length*3+'</span></div>'+track(100*path.filter(zeroPassed).length/path.length)+
  '<p>'+path.filter(zeroPassed).length+' de '+path.length+' niveles · '+earned+(earned===1?' sello':' sellos')+'</p>'+
  '<small>Consigue 1, 2 o 3 estrellas con un 80 %, 90 % o 100 % de aciertos. Guardamos tu mejor marca.'+(user?'':' Como invitado, se guarda en este navegador.')+'</small></div>'+
- shortcut(passport,'stamp','Mi pasaporte','Colecciona los sellos de cada reto')+
+ shortcut(shopLink(kata),'sensei','Tienda de Miko','Prueba accesorios y cambia tu estilo')+
  shortcut(zeroReviewLink(kata),'diary','Repasar con Miko',wrong?wrong+(wrong===1?' fallo pendiente':' fallos pendientes'):'Practica a tu ritmo')+
  shortcut(kata?'cero/tabla/katakana':'cero/tabla','pencil','Taller de trazos','Dibuja con el dedo')+
  shortcut(zeroHome(!kata),kata?'sensei':'shop',kata?'Volver a Desde cero':'Katakana · opcional',kata?'Tu aventura principal':'Cuatro mundos independientes')+
@@ -165,12 +165,12 @@ function challengePage(area){
  '<p>Resuelve 4 de 5 situaciones para ganar el sello. Puedes intentarlo todas las veces que quieras.</p><button id="beginTrip" class="action">'+(hasStamp(area)?'Volver a jugar':'Aceptar el reto')+icon('arrow')+'</button>')+'</section></div>'
  if(!first)$('beginTrip').onclick=()=>zeroPlay(checkpoint(area),null,{area})
 }
-function challengeResult(area,score){
+function challengeResult(area,score,gain){
  const kata=routesZero[1].includes(area),won=score>=4
  const next=nextJourney(kata)
  view.innerHTML='<div class="session stack"><section class="card stack challenge '+(won?'stamped':'')+'">'+stampPic(area)+'<span class="micro">'+islands[area][0]+' · '+score+' / 5</span><h1>'+(won?'¡Sello conseguido!':'¡Vamos a por el sello!')+'</h1><p>'+
  (won?(next?'Tu sello ya está en el pasaporte. Te espera «'+next.title+'».':kata?'¡Ya has explorado los cuatro mundos del katakana!':'¡Ya sabes presentarte! Es hora de conocer a la clase del tema 1.'):'Necesitas 4 de 5. Las preguntas que te costaron están en Repaso.')+'</p>'+
- (won?action(next?'Seguir el viaje':kata?'Volver a Desde cero':'Entrar al tema 1',next?zeroHome(kata):kata?'cero':'tema/1'):'<button class="action" id="againTrip">Repetir el reto</button>')+
+ reward(gain,kata)+(won?action(next?'Seguir el viaje':kata?'Volver a Desde cero':'Entrar al tema 1',next?zeroHome(kata):kata?'cero':'tema/1'):'<button class="action" id="againTrip">Repetir el reto</button>')+
  '</section><div class="ztools">'+action('Mi pasaporte','cero/pasaporte'+(kata?'/katakana':''),'ghost')+action(won?'Ver mapa':'Repasar fallos',won?islandMap(area):zeroReviewLink(kata),'ghost')+'</div></div>'
  if(!won)$('againTrip').onclick=()=>zeroPlay(checkpoint(area),null,{area})
  window.scrollTo(0,0)
@@ -181,13 +181,13 @@ function partButtons(l,parts,signs){
  return '<div class="split"><h2>Misiones</h2><strong>'+n+' / '+parts.length+'</strong></div>'+
  '<div class="tripTasks">'+parts.map((part,i)=>{
   const done=zeroPassed(l)||partPassed(part),next=!done&&parts.find(p=>!partPassed(p))===part
-  return '<button class="card shortcut '+(next?'current':'')+'" data-task="'+i+'">'+zeroPic({pic:pics[part.kind]},l.id)+'<span><strong>'+(i+1)+'. '+part.title+'</strong><small>'+(done?'✓ Hecha · ':next?'Empieza aquí · ':'')+part.questions.length+(part.questions.length===1?' pregunta':' preguntas')+'</small></span>'+icon(done?'check':'chev')+'</button>'
+  return '<button class="card shortcut '+(next?'current':'')+'" data-task="'+i+'">'+zeroPic({pic:pics[part.kind]},l.id)+'<span><strong>'+(i+1)+'. '+part.title+'</strong><small>'+(done?'✓ Hecha · ':next?'Empieza aquí · ':'')+part.questions.length+(part.questions.length===1?' pregunta':' preguntas')+(done?'':' · +5 monedas')+'</small></span>'+icon(done?'check':'chev')+'</button>'
  }).join('')+(signs.length?'<button class="card shortcut" id="bonusInk">'+zeroPic({pic:'pen'},l.id)+'<span><strong>Extra · Dibuja con el dedo</strong><small id="inkBonus"></small></span>'+icon('pen')+'</button>':'')+'</div>'
 }
 function playPart(level,parts,part){
  zeroPlay(shuffle(part.questions.filter(q=>q.mode!=='build')).concat(part.questions.filter(q=>q.mode==='build')),level,{part,parts})
 }
-function partResult(l,{part,parts},pct,score,total){
+function partResult(l,{part,parts},pct,score,total,gain){
  const next=parts.find(m=>!partPassed(m)),won=pct>=80
  const pending=islandLevels(l.area).find(m=>!zeroPassed(m))
  const heading=won?zeroPassed(l)?'¡Nivel superado!':'¡Misión cumplida!':'¡Vamos otra vez!'
@@ -199,7 +199,7 @@ function partResult(l,{part,parts},pct,score,total){
  zeroPic({pic:won?zeroPassed(l)?'trophy':'star':'sensei'},l.id)+'<span class="micro">'+part.title+' · '+score+' de '+total+'</span><h1>'+heading+'</h1><p>'+tip+'</p>'+
  (won&&!left?zeroMedal(l)+'<div class="row wrap learned"><strong lang="ja">'+w.jp+'</strong><span>'+w.ro+' · '+w.es+'</span>'+sound(w.jp)+'</div>':'')+
  '<div><b>'+partProgress(l,parts)+' / '+parts.length+' misiones</b>'+track(100*partProgress(l,parts)/parts.length)+'</div>'+
- (won&&!left?action(pending?'Ir al nivel '+pending.number:'Ir al reto',target):'<button class="action" id="moreParts">'+(won?'Siguiente misión':'Volver a intentar')+icon('arrow')+'</button>')+
+ reward(gain,l.kata)+(won&&!left?action(pending?'Ir al nivel '+pending.number:'Ir al reto',target):'<button class="action" id="moreParts">'+(won?'Siguiente misión':'Volver a intentar')+icon('arrow')+'</button>')+
  '</section><div class="ztools">'+action('Ver nivel','cero/'+l.id,'ghost')+action('Ver mundo',islandMap(l.area),'ghost')+'</div></div>'
  if($('moreParts'))$('moreParts').onclick=()=>{
   const fresh=missionParts(l)

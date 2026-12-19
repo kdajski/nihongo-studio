@@ -171,6 +171,64 @@ for(const area of travel.routesZero.flat()){
 assert.equal(travel.nextJourney(false),null)
 assert.equal(travel.nextJourney(true),null)
 assert.equal(miniCount,152)
+const student={...rookie,kana:{},look:{},owned:{},known:{},cards:{},easy:true}
+const {coins,dress,wardrobe,learned,ruby,challengesByUnit,extraVocabulary,sentences,readingWords}=new Function('P',script.split('const art=')[0]+';return {coins,dress,wardrobe,learned,ruby,challengesByUnit,extraVocabulary,sentences,readingWords}')(student)
+assert.equal(coins(student),miniCount*5+10*20)
+const fresh={...student,zero:{},journey:{},owned:{},look:{}}
+assert.equal(coins(fresh),0)
+assert.equal(wardrobe.length,16)
+assert.equal(dress(fresh,wardrobe[0]),false)
+fresh.journey['m1-0']=80
+assert.equal(coins(fresh),5)
+assert.equal(dress(fresh,wardrobe[0]),true)
+assert.equal(fresh.look.cabeza,'flor')
+fresh.journey['m1-0']=100
+assert.equal(coins(fresh),0)
+dress(fresh,wardrobe[0])
+assert.ok(!fresh.look.cabeza&&fresh.owned.flor)
+dress(fresh,wardrobe[0])
+assert.equal(coins(fresh),0)
+fresh.kana['あ']=true
+assert.equal(coins(fresh),1)
+fresh.zero={1:90}
+assert.equal(coins(fresh),1+5*travel.missionParts(zeroLevels[0]).length-wardrobe[0].price)
+assert.match(ruby('山(やま)'),/>やま<rt>山</)
+student.cards['k1:山:1']={step:1}
+assert.equal(learned(student,'山'),true)
+assert.match(ruby('山(やま)'),/>山<rt>やま</)
+student.known['山']=false
+assert.match(ruby('山(やま)'),/>やま<rt>山</)
+student.known['学生']=true
+assert.match(ruby('私(わたし)は学生(がくせい)です。'),/>わたし<rt>私.*>学生<rt>がくせい/)
+assert.equal(ruby('山'),'山')
+assert.equal(challengesByUnit.length,25)
+const extra={}
+const models=new Set(sentences.map(e=>plain(e.jp)))
+const tokens=new Set(readingWords.map(w=>w.token))
+for(const [i,group] of challengesByUnit.entries()){
+ assert.deepEqual(Object.keys(group),['read','order','gap','translation'])
+ for(const set of Object.values(group)){
+  assert.equal(set.length,5)
+  for(const c of set){
+   assert.equal(c.unit,i+1)
+   assert.deepEqual(c,byID.get(c.key))
+   assert.ok(c.pic&&c.tip&&c.bonus)
+   assert.equal(c.audio,plain(c.bonus))
+   extra[c.key]=true
+  }
+ }
+ for(const c of group.read){
+  const line=plain(c.bonus)
+  assert.ok(!models.has(line),line)
+  models.add(line)
+ }
+ const ws=extraVocabulary(i+1)
+ assert.ok(ws.length&&ws.every(w=>w.es&&w.line.includes(w.token)&&(!w.basic||w.k)))
+}
+assert.equal(Object.keys(extra).length,500)
+for(const [token] of JSON.stringify([lessons,guides,pool]).replace(/[\[\]]/g,'').matchAll(/[一-龠々]+\([ぁ-ゖー]+\)/g))assert.ok(tokens.has(token),token)
+console.log('Armario, monedas retroactivas, lectura fácil, glosarios y 500 ejercicios extra OK')
+
 console.log(miniCount,'misiones y 10 retos, progreso de Miko y fallos separados OK')
 const tasks=zeroLevels.flatMap(zeroQuestions)
 assert.equal(new Set(tasks.map(q=>q.key)).size,tasks.length)
@@ -220,7 +278,7 @@ for(const l of lessons){
  assert.ok(pool.part.some(x=>x.unit===l.unit))
  assert.equal(pool.detect.filter(c=>c.unit===l.unit).length,4)
  assert.equal(pool.listen.filter(c=>c.unit===l.unit).length,2)
- for(const [mode,count] of Object.entries({gap:11,audio:11,translation:22,talk:4,read:2,contrast:2,order:6})){
+ for(const [mode,count] of Object.entries({gap:16,audio:11,translation:32,talk:4,read:7,contrast:2,order:11})){
   assert.equal(pool[mode].filter(x=>x.unit===l.unit).length,count,l.title+' '+mode)
  }
  const subset=mixedCards.filter(x=>x.unit===l.unit),seq=balancedDeck(subset)
@@ -379,11 +437,13 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,journey:rookie.journey,mode:'exam',stage:'gap',calendar,examMedal:true,worlds:{2:4.5},favorites,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true,'5-trip-4':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,extra,owned:fresh.owned,look:fresh.look,easy:true,known:student.known,journey:rookie.journey,mode:'exam',stage:'gap',calendar,examMedal:true,worlds:{2:4.5},favorites,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true,'5-trip-4':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
  for(const invalid of [
+  {owned:{flor:1}},{owned:{coche:true}},{look:{cara:'flor'},owned:{flor:true}},{look:{cabeza:'flor'}},
+  {easy:'sí'},{known:{hola:true}},{known:{'人':2}},{extra:{'read26-20':true}},{extra:{'read1-20':5}},
   {journey:{w1:6}},{journey:{'m1-1':101}},{journey:{'m49-0':80}},{journey:{x:1}},
   {mode:'bad'},{stage:123},{worlds:{1:6}},{favorites:{bad:true}},{examMedal:1},
   {calendar:{...calendar,date:'2026-02-31'}},{calendar:{...calendar,units:[1,1]}},

@@ -23,9 +23,13 @@ Ganas una, dos o tres estrellas al alcanzar el 80 %, 90 % o 100 %. Se conserva t
 
 Curso interactivo en español para practicar japonés inicial. El temario comprende 25 lecciones con explicaciones, ejemplos y diálogos propios. Los 11 bloques de kanji se estudian de forma independiente.
 
+La [tienda de Miko](https://nihongo-studio.konraddajski.workers.dev/#cero/tienda) tiene 16 accesorios combinables. La primera vez que superas una misión ganas 5 monedas, cada sello de mundo da 20 y cada signo completado a mano da 1. Tu avance anterior también cuenta. Puedes probar un accesorio antes de comprarlo y volver a ponértelo desde el armario.
+
 ## Estudiar por temas
 
-En [Curso](https://nihongo-studio.konraddajski.workers.dev/#curso) puedes buscar un número, un título o una estructura y filtrar los temas pendientes. Cada guía contiene una frase por partes, tres pasos y una pregunta con explicación. La prueba rápida no altera el progreso. En Ejemplos puedes ocultar el español y escuchar por separado las dos partes de cada diálogo. La pestaña Práctica selecciona la lección que tienes abierta.
+En [Curso](https://nihongo-studio.konraddajski.workers.dev/#curso) puedes buscar un número, un título o una estructura y filtrar los temas pendientes. Cada guía contiene una frase por partes, tres pasos y una pregunta con explicación. La prueba rápida no altera el progreso. En Ejemplos puedes ocultar el español y escuchar por separado las dos partes de cada diálogo. La pestaña Ejercicios selecciona la lección que tienes abierta.
+
+El botón «漢 → あ» muestra el hiragana en la línea principal y los kanji nuevos en pequeño encima. Se considera conocida una palabra si has acertado su ficha de Kanji en cualquiera de las direcciones o conoces cada carácter. Se usa el último resultado de cada dirección. También puedes marcarla a mano desde [Vocabulario no esencial](https://nihongo-studio.konraddajski.workers.dev/#tema/1/vocabulario), donde aparecen ejemplos y palabras de temas posteriores. La ayuda respeta las pruebas de lectura de kanji.
 
 El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji, Sakura y Yoru. El color se guarda en el navegador, independientemente de la cuenta.
 
@@ -47,7 +51,8 @@ En [Tarjetas Anki](https://nihongo-studio.konraddajski.workers.dev/#kanji/0/anki
 - [Conversaciones simuladas](https://nihongo-studio.konraddajski.workers.dev/#scene). Seis escenas guiadas de tres turnos con selección de frases o escritura. [Comprensión auditiva](https://nihongo-studio.konraddajski.workers.dev/#listen) incluye 25 conversaciones con dos preguntas cada una, velocidad lenta y transcripción. Pulsa Audio para probar tres velocidades y, cuando esté disponible, cambiar la voz. En modo automático se usa el audio de la web. En los diálogos se conserva una voz por personaje, incluso si eliges la voz del dispositivo para las demás actividades. Estas preferencias se guardan en el navegador.
 - [Simulacros](https://nihongo-studio.konraddajski.workers.dev/#exam). Cinco bloques de cinco temas con resultados desglosados. También puedes combinar los temas manualmente. Mixto alterna formatos. Difícil pide respuestas escritas en japonés y Redacción pide frases completas. En estas dos dificultades puedes quitar los dictados. La corrección automática se limita a las variantes registradas.
 
-- [Práctica mixta](https://nihongo-studio.konraddajski.workers.dev/#mix) alterna hasta diez tipos de actividad. En cada tema hay seis frases para ordenar, dos contrastes gramaticales y una lectura con dos preguntas. Las frases nuevas también sirven para dictados, huecos, traducciones y diálogos.
+- [Práctica mixta](https://nihongo-studio.konraddajski.workers.dev/#mix) alterna hasta diez tipos de actividad. En cada tema hay once frases para ordenar, dos contrastes gramaticales y siete preguntas de lectura.
+- [Más ejercicios por tema](https://nihongo-studio.konraddajski.workers.dev/#ejercicios/1) incluye cinco escenas por lección en cuatro rondas opcionales. Puedes entender, ordenar, completar y traducir cada frase. Los 20 aciertos distintos se guardan por separado y las estrellas conseguidas se conservan.
 - Al fallar, compara tu respuesta con el modelo y lee la explicación. «Otro ejemplo del tema» permite probar otra construcción sin cambiar la nota cuando quedan ejemplos disponibles. En el simulacro las soluciones aparecen al final.
 - Al escribir frases puedes combinar los kanji del modelo con sus lecturas. La corrección funciona en el dispositivo mediante reglas y ejemplos. En la práctica de traducción, conversación y ordenación puedes aceptar una alternativa que consideres válida.
 - Lectura y escritura de kanji. Selecciona «Sin números» para repasar 100 individuales. La opción de dibujo usa el orden y la forma de los trazos y ofrece seis candidatos. El procesamiento se realiza en el dispositivo.

@@ -51,7 +51,7 @@ function zeroReview(kata){
  view.querySelectorAll('[data-round]').forEach(btn=>btn.onclick=()=>zeroPlay(shuffle(rounds[+btn.dataset.round][2]).slice(0,10)))
 }
 function zeroPlay(deck,level,game={}){
- const {area,part}=game
+ const {area,part}=game,initial=coinTotal(P)
  const kata=zeroLevels[deck[0].id-1].kata
  // Alterna leer y reconocer. El montaje final siempre se juega después de las letras.
  if(level&&!part)deck=[...shuffle(deck.filter(q=>q.mode!=='build')),...deck.filter(q=>q.mode==='build')]
@@ -131,15 +131,16 @@ function zeroPlay(deck,level,game={}){
  function endZero(){
   stopSpeech()
   const pct=Math.round(100*score/deck.length),stars=zeroStars(pct)
-  if(area!==undefined)return challengeResult(area,score)
-  if(part)return partResult(level,game,pct,score,deck.length)
+  const gain=coinTotal(P)-initial
+  if(area!==undefined)return challengeResult(area,score,gain)
+  if(part)return partResult(level,game,pct,score,deck.length,gain)
   const next=zeroNext(kata),passed=level&&zeroPassed(level)
   const follow=level&&zeroPath(kata)[level.number]
   const ready=level&&canVisit(level.area)&&!hasStamp(level.area)
   const target=ready?islandTest(level.area):!level?zeroReviewLink(kata):!passed?'cero/'+level.id:follow?'cero/'+follow.id:next?'cero/'+next.id:kata?'cero':'tema/1'
   const label=ready?'Jugar el reto del mundo':!level?'Volver al repaso':!passed?'Repetir nivel':follow?'Nivel '+follow.number+' · '+follow.title:next?'Seguir con el nivel '+next.number:kata?'Volver a Desde cero':'Empezar el tema 1'
   view.innerHTML='<div class="session">'+zeroHeader(!level?'Repaso completado':stars?'¡Nivel superado!':'¡Otra vuelta!',!level?'Has acertado '+score+' de '+deck.length+'.':(stars?'★'.repeat(stars)+' · ':'')+pct+' % de aciertos · Tu récord es '+P.zero[level.id]+' %.',target,label,score+' de '+deck.length+' aciertos')+
-   '<div class="ztools">'+action('Ver el mapa',zeroHome(kata),'ghost')+(level&&passed? action('Mejorar mi marca','cero/'+level.id,'ghost'):'')+'</div>'+
+   reward(gain,kata)+'<div class="ztools">'+action('Ver el mapa',zeroHome(kata),'ghost')+(level&&passed? action('Mejorar mi marca','cero/'+level.id,'ghost'):'')+'</div>'+
    (failed.length?section('Para recordar','<button id="zretry">Repasar fallos</button>')+'<div class="zwords">'+failed.map(({item:w,id})=>'<div class="card zword">'+zeroPic(w.pic?w:zeroLevels[id-1],id)+'<div><strong lang="ja">'+w.jp+'</strong><b>'+w.ro+'</b>'+(w.es?'<p>'+w.es+'</p>':'')+'</div>'+sound(w.jp)+'</div>').join('')+'</div>':'')+'</div>'
   if(failed.length)$('zretry').onclick=()=>zeroPlay(failed)
   window.scrollTo(0,0)
@@ -149,12 +150,13 @@ function zeroPlay(deck,level,game={}){
 function zeroRoute(raw,tab){
  const level=Number.isInteger(+raw)&&zeroLevels[+raw-1]
  const area=Number(tab)-1,isWorld=['mundo','reto'].includes(raw)&&Number.isInteger(area)&&!!islands[area]
- const kata=level?level.kata:isWorld?routesZero[1].includes(area):raw==='katakana'||(['tabla','repaso','pasaporte'].includes(raw)&&tab==='katakana')
+ const kata=level?level.kata:isWorld?routesZero[1].includes(area):raw==='katakana'||(['tabla','repaso','pasaporte','tienda'].includes(raw)&&tab==='katakana')
  const menu=[[level?islandMap(level.area):isWorld?islandMap(area):zeroHome(kata),'Mapa','home'],[kata?'cero/tabla/katakana':'cero/tabla','Letras','pen'],[zeroReviewLink(kata),'Repaso','cards'],['inicio','Salir','arrow']]
  const active=raw==='tabla'?1:raw==='repaso'?2:0
  $('nav').innerHTML=menu.map(([href,label,ic],i)=>'<a class="nav '+(i===active?'active':'')+'" '+(i===active?'aria-current="page"':'')+' href="#'+href+'">'+icon(ic)+label+'</a>').join('')
  document.querySelector('.brand').href='#'+zeroHome(kata)
- if(isWorld&&raw==='reto')challengePage(area)
+ if(raw==='tienda')mikoShop(kata)
+ else if(isWorld&&raw==='reto')challengePage(area)
  else if(isWorld)zeroMap(kata,area)
  else if(raw==='pasaporte')passportPage(kata)
  else if(raw==='tabla')zeroTable(tab)

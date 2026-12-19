@@ -56,7 +56,7 @@ function kanaVoice(v){
 }
 function kanaPractice(signs,at){
  const dlg=$('ztrace')
- let part=0,pointer=null,active=[],lines=[],failed=[],tip='',guide=true,frame=0
+ let part=0,pointer=null,active=[],lines=[],failed=[],tip='',guide=true,frame=0,prize=false
  const cancel=()=>{cancelAnimationFrame(frame);frame=0}
  const close=()=>{cancel();stopSpeech()}
  dlg.onclose=close
@@ -67,7 +67,7 @@ function kanaPractice(signs,at){
   const next=at+1<signs.length?signs[at+1]:null
   const pair=v.jp.length===2,more=part+1<v.jp.length
   const caption=pair?'Signo '+(part+1)+' de 2 · '+jp:v.say?'En '+say:'Escritura'
-  lines=[];active=[];failed=[];tip='';pointer=null
+  lines=[];active=[];failed=[];tip='';pointer=null;prize=false
   const points=line=>line.map(p=>p.join(',')).join(' ')
   const thumb=i=>'<svg aria-hidden="true" viewBox="0 0 109 109">'+model.map((line,j)=>'<polyline class="'+(j===i?'now':j<i?'before':'after')+'" points="'+points(line)+'"/>').join('')+'<circle cx="'+model[i][0][0]+'" cy="'+model[i][0][1]+'" r="6"/></svg>'
   dlg.innerHTML='<div class="split ztop"><div class="row"><strong lang="ja">'+v.jp+'</strong><b class="zro">'+v.ro+'</b>'+sound(say)+'</div><button class="ghost" id="zclose" aria-label="Cerrar">✕</button></div>'+
@@ -110,7 +110,7 @@ function kanaPractice(signs,at){
    result.className=finished?'passed':tip?'retry':''
    const explanation=tip?(guide?tip:'Repite este trazo. Activa la guía para ver dónde empieza y cómo se hace.'):
     i?'¡Bien! Levanta el dedo entre trazos.':guide?'Empieza en el punto. Levanta el dedo al terminar cada trazo.':'Escribe de memoria, un trazo cada vez.'
-   result.innerHTML=finished?'<b>✓ '+jp+' correcto</b> '+(more?'Ahora toca el signo pequeño.':'¡Has completado '+v.jp+'!'):
+   result.innerHTML=finished?'<b>✓ '+jp+' correcto</b> '+(more?'Ahora toca el signo pequeño.':'¡Has completado '+v.jp+'!'+(prize?' +1 moneda':'')):
     '<b>Trazo '+(i+1)+' de '+n+'</b> '+explanation
    advance.hidden=!finished
    if(finished)advance.textContent=more?'Seguir con '+v.jp[part+1]:next?'Siguiente · '+next.jp:'Terminar'
@@ -185,7 +185,7 @@ function kanaPractice(signs,at){
    if(verdict==='ok'){
     lines.push(active)
     if(lines.length===n&&!more&&!P.kana[v.jp]){
-     P.kana[v.jp]=true;save()
+     P.kana[v.jp]=true;prize=true;save()
      markKana()
     }
    }else{failed=active;tip=kanaHints[verdict]}
