@@ -8,6 +8,41 @@ const {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,
  new Function('P',script.split('const art=')[0]+';return {zeroLevels,zeroQuestions,zeroStars,zeroPath,zeroNext,kanaRow,kanaStrokes,checkKanaStroke,kanaVoice}')({zero:Object.fromEntries(Array.from({length:19},(_,i)=>[i+1,100]))})
 const {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark,missionProgress,recoverPath}=new Function(script.split('const art=')[0]+';return {activityGroups,drills,taskText,verbGuide,lessonSteps,addPathMark,missionProgress,recoverPath}')()
 assert.deepEqual(activityGroups.flatMap(([,modes])=>modes).sort(),drills.map(([m])=>m).sort())
+const {wordList,favoriteCard,streaks,startingMode,worldDeck,revisionDay,revisionCards,grammarMatches,trophies}=new Function(script.split('const art=')[0]+';return {wordList,favoriteCard,streaks,startingMode,worldDeck,revisionDay,revisionCards,grammarMatches,trophies}')()
+const learner={last:1,path:{},seals:{},seen:{},cards:{},recent:[],dates:{},zero:{},kana:{},worlds:{},exam:[]}
+assert.equal(startingMode(learner),'')
+assert.equal(startingMode({...learner,zero:{1:80}}),'zero')
+assert.equal(startingMode({...learner,last:17}),'course')
+assert.equal(startingMode({...learner,mode:'exam',last:17}),'exam')
+const partial={...learner,stage:'gap',path:{},seals:{}}
+const step=missionProgress(1,partial).next
+assert.equal(step.mode,'gap')
+addPathMark(partial,step.cards[0],'gap')
+assert.equal(missionProgress(1,partial).next.n,1)
+addPathMark(partial,step.cards[1],'gap')
+assert.notEqual(missionProgress(1,partial).next.mode,'gap')
+const dates={'2026-03-28':1,'2026-03-29':2,'2026-03-30':5,'2026-04-04':1}
+assert.deepEqual(streaks(dates,'2026-04-05'),{best:3,current:1})
+assert.equal(streaks(dates,'2026-04-06').current,0)
+assert.equal(trophies({...learner,dates,worlds:{1:4}},'2026-04-05').filter(x=>x[3]).length,3)
+for(let w=1;w<=5;w++)assert.deepEqual(worldDeck(w).map(c=>c.unit),[1,2,3,4,5].map(n=>n+5*(w-1)))
+for(const c of [...pool.kanji,...pool.translation,...pool.vocab])assert.equal(favoriteCard(c).rev,false)
+const favorites=Object.fromEntries(wordList.map(c=>[c.key,true]))
+assert.equal(Object.keys(favorites).length,wordList.length)
+assert.ok(grammarMatches(lessons[14],'～てもいいです'))
+assert.ok(grammarMatches(lessons[0],'01'))
+const calendar={start:'2026-03-28',date:'2026-04-01',units:[1,3,6,12,25],done:'2026-03-28'}
+assert.deepEqual(revisionDay(calendar,'2026-03-28'),{left:4,units:[1,3]})
+assert.deepEqual(revisionDay(calendar,'2026-03-29').units,[6,12])
+assert.ok(revisionDay(calendar,'2026-03-30').units.includes(25))
+assert.deepEqual(revisionDay(calendar,'2026-03-31').units,calendar.units)
+assert.equal(revisionDay(calendar,'2026-04-01').left,0)
+const first=mixedCards.find(c=>c.unit===1)
+const revision=revisionCards({calendar,wrong:{[first.key]:1}},calendar.start)
+assert.equal(revision[0].key,first.key)
+assert.equal(new Set(revision.map(c=>c.key)).size,10)
+assert.ok(revision.every(c=>[1,3].includes(c.unit)))
+console.log(wordList.length,'fichas, favoritos, gramática, misiones, rachas y plan de examen OK')
 const routeState={path:{},seals:{},seen:{1:true}}
 const prior={path:{},seals:{},recent:[[pool.order[0].key,1],[pool.talk[0].key,.5],[pool.read[0].key,0]]}
 recoverPath(prior)
@@ -299,11 +334,15 @@ async function test(){
  assert.equal((await send('/api/register',user)).status,200)
  assert.equal((await send('/api/register',user)).status,409)
  assert.ok((await (await send('/')).text()).includes('"name":"Local"'))
- const data={id:1,version:0,progress:{...progress,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
+ const data={id:1,version:0,progress:{...progress,mode:'exam',stage:'gap',calendar,examMedal:true,worlds:{2:4.5},favorites,path:routeState.path,last:19,zero:{1:91},kana:{'あ':true,'きゃ':true,'ッ':true,'ー':true},zeroWrong:{'6-read-1':true},seals:{'visual1-3':true,'pizarra25-2b':true},recent:[[pool.listen[0].key,.5]],exam:[{block:3,difficulty:2,day:'2026-12-18',n:20,score:17}]}}
  assert.equal((await send('/api/save',{...data,progress:{...progress,recent:[['bad',9]]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,exam:[{block:6,day:'hoy',n:20,score:1}]}})).status,400)
  assert.equal((await send('/api/save',{...data,progress:{...progress,last:26}})).status,400)
- for(const invalid of [{path:{mal:true}},{path:{'order1-0':-1}},{kana:{'あ':1}},{kana:{x:true}},{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
+ for(const invalid of [
+  {mode:'bad'},{stage:123},{worlds:{1:6}},{favorites:{bad:true}},{examMedal:1},
+  {calendar:{...calendar,date:'2026-02-31'}},{calendar:{...calendar,units:[1,1]}},
+  {calendar:{...calendar,units:[26]}},{calendar:{...calendar,units:[]}},{calendar:{...calendar,done:'2027-01-01'}},
+  {path:{mal:true}},{path:{'order1-0':-1}},{kana:{'あ':1}},{kana:{x:true}},{zero:{1:101}},{zeroWrong:{x:true}},{seals:{'visual1-7':true}},{exam:[{day:'hoy',n:10,score:1,difficulty:3}]}]){
   assert.equal((await send('/api/save',{...data,progress:{...progress,...invalid}})).status,400)
  }
  assert.equal((await send('/api/save',data)).status,200)

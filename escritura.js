@@ -97,9 +97,9 @@ function showModel(k){
 }
 function writing(){
  view.innerHTML=page('手書き','Escritura a mano','Dibuja un carácter para buscarlo o selecciona uno del curso y observa el orden de los trazos.')+
- '<div class="card stack"><div class="row"><input class="full" id="inkText" placeholder="Tu texto" aria-label="Texto reconocido"><button id="erase">Vaciar</button></div><div id="drawing"></div><div class="split"><h3>Modelo de escritura</h3>'+action('Practicar de memoria','kanji','ghost')+'</div><div id="model"></div></div>'+section('Los 110 kanji')+'<div class="stack">'+grupos.map((g,i)=>'<div class="card stack"><strong>'+num(i+1)+' · '+g+'</strong><div class="filters">'+caracteres.filter(x=>x.unit===i+1).map(x=>'<button class="symbol" data-char="'+x.k+'">'+x.k+'</button>').join('')+'</div></div>').join('')+'</div>'
+ '<div class="card stack"><div class="row"><input class="full" id="inkText" placeholder="Tu texto" aria-label="Texto reconocido"><button id="erase">Vaciar</button></div><div class="split"><h3>Modelo de escritura</h3>'+action('Practicar de memoria','kanji','ghost')+'</div><div id="model"></div><div id="drawing"></div></div>'+section('Los 110 kanji')+'<div class="stack">'+grupos.map((g,i)=>'<div class="card stack"><strong>'+num(i+1)+' · '+g+'</strong><div class="filters">'+caracteres.filter(x=>x.unit===i+1).map(x=>'<button class="symbol" data-char="'+x.k+'">'+x.k+'</button>').join('')+'</div></div>').join('')+'</div>'
  handwriting($('inkText'),true);showModel('山')
  $('inkText').oninput=e=>{if(e.target.value)showModel(e.target.value.at(-1))}
  $('erase').onclick=()=>{$('inkText').value='';$('clear').click()}
- view.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{showModel(b.dataset.char);$('clear').click();$('drawing').scrollIntoView({block:'start'})})
+ view.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{showModel(b.dataset.char);$('clear').click();$('model').scrollIntoView({block:'start'})})
 }

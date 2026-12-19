@@ -79,8 +79,18 @@ async function handle(request,{DB}){
     const dict=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
     const integer=x=>Number.isSafeInteger(x)&&x>=0;
     const map=(v,f)=>v===undefined||dict(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&f(x,k));
+    const date=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+    const validPlan=c=>dict(c)&&Object.keys(c).every(k=>['date','units','start','done'].includes(k))&&date(c.start)&&date(c.date)&&c.start<=c.date&&
+       (c.done===undefined||date(c.done)&&c.start<=c.done&&c.done<=c.date)&&
+       Array.isArray(c.units)&&c.units.length>0&&c.units.length<=25&&new Set(c.units).size===c.units.length&&c.units.every(n=>integer(n)&&n>=1&&n<=25);
     if(!dict(p)||!integer(p.last)||p.last<1||p.last>25||
-       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path'].includes(k))||
+       Object.keys(p).some(k=>!['last','seen','goal','cards','stats','wrong','dates','exam','furigana','recent','zero','zeroWrong','seals','kana','path','mode','stage','favorites','worlds','calendar','examMedal'].includes(k))||
+       (p.mode!==undefined&&!['','zero','course','exam'].includes(p.mode))||
+       (p.stage!==undefined&&(typeof p.stage!=='string'||!/^[a-z]{0,20}$/.test(p.stage)))||
+       (p.examMedal!==undefined&&typeof p.examMedal!=='boolean')||
+       (p.calendar!=null&&!validPlan(p.calendar))||
+       !map(p.worlds,(x,k)=>/^[1-5]$/.test(k)&&Number.isFinite(x)&&x>=0&&x<=5&&integer(x*2))||
+       !map(p.favorites,(x,k)=>x===true&&k.length<=100&&/^(?:[kv]\d{1,2}:[^:]+:0|translation\d{1,2}-(?:extra)?\d+0)$/.test(k))||
        (p.recent!==undefined&&(!Array.isArray(p.recent)||p.recent.length>100||!p.recent.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&r[0].length<=100&&[0,.5,1].includes(r[1]))))||
        (p.goal!==undefined&&(!integer(p.goal)||p.goal>500||!p.goal))||
        (p.furigana!==undefined&&typeof p.furigana!=='boolean')||

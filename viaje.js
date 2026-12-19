@@ -3,10 +3,6 @@ function zeroHeader(title,tip,link,label,stat){
  return '<div class="zhead"><div><span class="micro">'+stat+'</span><h1>'+title+'</h1><p>'+tip+'</p>'+action(label,link)+'</div>'+
  '<svg aria-hidden="true" viewBox="0 0 360 224" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle fill="var(--sun)" cx="177" cy="111" r="95"/><path fill="#ffffff85" d="M22 76q2-19 24-19a24 24 0 0 1 43-3q28-6 28 22ZM237 57q2-13 17-13a19 19 0 0 1 36-2q18-1 18 15Z"/><path fill="#73ad94" d="M0 225Q56 92 214 183Q311 121 361 195V225"/><path fill="#488578" d="M0 225Q164 143 360 203V225"/><use href="#ill-tree" x="257" y="77" width="93" height="128"/><use href="#ill-sensei" x="78" y="12" width="195" height="205"/><use href="#ill-flower" x="48" y="160" width="50" height="50"/><use href="#ill-flower" x="268" y="185" width="34" height="34"/></svg></div>'
 }
-function zeroBanner(){
- const next=zeroNext(),done=zeroPath().filter(zeroPassed).length
- return '<a href="#cero" class="card zlink">'+zeroPic({pic:'sensei'},1)+'<div><strong>Japonés desde cero</strong><p>'+(done?done+' de '+zeroPath().length+' niveles · '+(next?next.title:'¡Ruta completada!'):'Aprende a leer y a presentarte con Miko, paso a paso.')+'</p></div>'+icon('arrow')+'</a>'
-}
 function zeroMap(kata=false){
  const path=zeroPath(kata),next=zeroNext(kata),done=path.filter(zeroPassed).length,stars=path.reduce((s,l)=>s+zeroStars(P.zero[l.id]),0)
  const wrong=zeroErrors(kata).length
@@ -97,6 +93,8 @@ function zeroPlay(deck,level){
    const correct=value===answer
    if(correct){score++;streak++;delete P.zeroWrong[key]}
    else{failed.push(deck[pos]);streak=0;P.zeroWrong[key]=true}
+   P.dates[days()]=(P.dates[days()]||0)+1
+   P.mode='zero'
    save()
    btns.forEach((b,i)=>{
     b.disabled=true
@@ -144,9 +142,7 @@ function zeroRoute(raw,tab){
  const menu=[[zeroHome(kata),'Mapa','home'],[kata?'cero/tabla/katakana':'cero/tabla','Letras','pen'],[zeroReviewLink(kata),'Repaso','cards'],['inicio','Salir','arrow']]
  const active=raw==='tabla'?1:raw==='repaso'?2:0
  $('nav').innerHTML=menu.map(([href,label,ic],i)=>'<a class="nav '+(i===active?'active':'')+'" '+(i===active?'aria-current="page"':'')+' href="#'+href+'">'+icon(ic)+label+'</a>').join('')
- $('user').innerHTML=''
  document.querySelector('.brand').href='#'+zeroHome(kata)
- if(kata)$('crumb').textContent='Desde cero　/　Katakana'
  if(raw==='tabla')zeroTable(tab)
  else if(raw==='repaso')zeroReview(kata)
  else if(level)zeroStudy(level)

@@ -1,5 +1,14 @@
 # Nihongo Studio　日本語
 
+## Tu ruta de estudio
+
+En [Hoy](https://nihongo-studio.konraddajski.workers.dev/#inicio) eliges si empiezas desde cero, sigues un tema o preparas un examen. Puedes consultar otras guías sin perder la misión que estabas haciendo. Para cambiar, empieza una misión o pulsa «Estudiar este tema en Hoy». En móvil tienes la navegación abajo.
+
+- [Curso](https://nihongo-studio.konraddajski.workers.dev/#curso) agrupa los 25 temas en cinco mundos. Cada reto tiene una pregunta por tema. Se supera con cuatro puntos de cinco. Puedes explorar todos los temas en cualquier orden.
+- [Mi examen](https://nihongo-studio.konraddajski.workers.dev/#plan) reparte los temas entre los días disponibles y marca la ronda de hoy al terminarla. La víspera y el día del examen se repasan todos. También puedes hacer un simulacro de 15 minutos con tu selección.
+- [Mi diccionario](https://nihongo-studio.konraddajski.workers.dev/#diccionario) reúne palabras, kanji y expresiones. Usa la estrella para guardarlas y repasa hasta diez por ronda. [Gramática](https://nihongo-studio.konraddajski.workers.dev/#gramatica) te lleva de la estructura a la explicación y los ejercicios.
+- En [Progreso](https://nihongo-studio.konraddajski.workers.dev/#progreso) puedes consultar tus logros, rachas y resultados. Para mantener la racha basta con responder una pregunta cada día. Las respuestas de Desde cero también cuentan.
+
 ## Primeros pasos
 
 [Desde cero](https://nihongo-studio.konraddajski.workers.dev/#cero) ofrece 29 niveles para aprender hiragana y preparar una primera conversación. [Katakana](https://nihongo-studio.konraddajski.workers.dev/#cero/katakana) tiene 19 niveles opcionales con su propio repaso y sus estrellas. Puedes pasar al tema 1 sin cursarlos.
@@ -14,7 +23,7 @@ Curso interactivo en español para practicar japonés inicial. El temario compre
 
 ## Estudiar por temas
 
-En [Temario](https://nihongo-studio.konraddajski.workers.dev/#curso) puedes buscar un número, un título o una estructura y filtrar los temas pendientes. Cada guía contiene una frase por partes, tres pasos y una pregunta con explicación. La prueba rápida no altera el progreso. En Ejemplos puedes ocultar el español y escuchar por separado las dos partes de cada diálogo. La pestaña Práctica selecciona la lección que tienes abierta.
+En [Curso](https://nihongo-studio.konraddajski.workers.dev/#curso) puedes buscar un número, un título o una estructura y filtrar los temas pendientes. Cada guía contiene una frase por partes, tres pasos y una pregunta con explicación. La prueba rápida no altera el progreso. En Ejemplos puedes ocultar el español y escuchar por separado las dos partes de cada diálogo. La pestaña Práctica selecciona la lección que tienes abierta.
 
 El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji, Sakura y Yoru. El color se guarda en el navegador, independientemente de la cuenta.
 
@@ -22,7 +31,7 @@ El botón de la paleta junto al perfil permite elegir entre Momiji, Matcha, Fuji
 
 En [Tipos de ejercicios](https://nihongo-studio.konraddajski.workers.dev/#ejercicios) hay 19 modalidades agrupadas por destreza, con ilustraciones y ejemplos. En [Ejercicios por tema](https://nihongo-studio.konraddajski.workers.dev/#ejercicios/temas) cada una de las 25 lecciones incluye sus misiones y un reto de sellos opcional.
 
-En [Temario](https://nihongo-studio.konraddajski.workers.dev/#curso) pulsa «Ver misiones». Acierta dos preguntas distintas por modalidad para completar un tema. Cada misión muestra sus dos estrellas. Puedes filtrar las pendientes y retomarlas donde las dejaste. Los errores y los aciertos parciales no quitan estrellas. La práctica mixta y el simulacro suman estrellas propias y también cuentan para el tipo de pregunta que hayas resuelto. Las lecciones de kanji y los contadores usan sus propias categorías. Puedes abrir los temas en cualquier orden.
+En [Curso](https://nihongo-studio.konraddajski.workers.dev/#curso) pulsa «Ver misiones». Acierta dos preguntas distintas por modalidad para completar un tema. Cada misión muestra sus dos estrellas. Puedes filtrar las pendientes y retomarlas donde las dejaste. Los errores y los aciertos parciales no quitan estrellas. La práctica mixta y el simulacro suman estrellas propias y también cuentan para el tipo de pregunta que hayas resuelto. Las lecciones de kanji y los contadores usan sus propias categorías. Puedes abrir los temas en cualquier orden.
 
 El progreso se calcula con las estrellas, los sellos y los aciertos que se conservan en el historial reciente. Las antiguas marcas manuales se muestran como «Leído» hasta ganar todas las estrellas.
 

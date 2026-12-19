@@ -98,7 +98,8 @@ function lessonSteps(unit,p){
 function missionProgress(unit,p){
  const steps=lessonSteps(unit,p),stars=steps.reduce((n,s)=>n+s.n,0)
  const total=steps.length*2,done=steps.filter(s=>s.n===2).length
- return {steps,stars,total,done,complete:stars===total,next:steps.find(s=>s.n<2)}
+ const next=(unit===p.last&&steps.find(s=>s.mode===p.stage&&s.n<2))||steps.find(s=>s.n<2)
+ return {steps,stars,total,done,complete:stars===total,next}
 }
 function addPathMark(p,c,round){
  if(!c||['kanji','count'].includes(c.m))return
@@ -121,22 +122,21 @@ function missionMeter(unit,link=false){
 function pathCard(unit,board=false){
  const {steps,stars,total,done,complete,next}=missionProgress(unit,P)
  const go=next?'<button class="action" data-path="'+unit+'">'+(stars?'Seguir con ':'Empezar con ')+next.title.toLowerCase()+icon('arrow')+'</button>':
-  unit<25?action('Ir al tema '+num(unit+1),'tema/'+(unit+1)):action('Ver temario','curso')
+  unit<25?action('Ir al tema '+num(unit+1),'tema/'+(unit+1)):action('Ver curso','curso')
  const title=complete?'¡Tema '+num(unit)+' completado!':board&&location.hash.startsWith('#tema/')?'Tus misiones':lessons[unit-1].title
  const note=complete?'¡Todas las estrellas son tuyas! Puedes repetir las misiones cuando quieras.':
   'Gana dos estrellas por misión. Acierta dos preguntas distintas de cada tipo. Los fallos no te quitan estrellas.'
  return '<section class="card routeCard'+(complete?' winner':'')+'"><div class="split"><span class="micro">Tema '+num(unit)+' · '+done+' / '+steps.length+' misiones</span><strong class="starTotal">'+icon('star')+stars+' / '+total+'</strong></div>'+
  '<h2>'+(complete?zeroPic({pic:'trophy'},unit):'')+title+'</h2>'+track(stars*100/total)+'<p>'+note+'</p>'+
  '<div class="pathLine">'+pathGroups.map((label,i)=>{
-  const group=steps.filter(s=>s.group===i),pending=group.find(s=>s.n<2),earned=group.reduce((n,s)=>n+s.n,0)
+  const group=steps.filter(s=>s.group===i),pending=next?.group===i?next:group.find(s=>s.n<2),earned=group.reduce((n,s)=>n+s.n,0)
   return '<button data-path="'+unit+'" data-stage="'+(pending||group[0]).mode+'" class="'+(!pending?'solved':pending===next?'upNext':'')+'">'+zeroPic({pic:['book','pencil','openBook','talk','trophy'][i]},i+1)+'<span>'+label+'</span><small>'+(!pending?'✓ Hecho':earned+' / '+group.length*2)+'</small></button>'
  }).join('')+'</div>'+
  '<div class="row wrap">'+go+(board?action('Ver guía','tema/'+unit,'ghost'):'<button class="ghost" data-board="'+unit+'">Ver misiones '+icon('chev')+'</button>')+'</div></section>'
 }
 function startPath(unit,stage){
- const steps=lessonSteps(unit,P),s=stage?steps.find(t=>t.mode===stage):steps.find(t=>t.n<2)
+ const {steps,next}=missionProgress(unit,P),s=stage?steps.find(t=>t.mode===stage):next
  if(!s)return
- if(P.last!==unit){P.last=unit;save()}
  const items=s.n===2?s.cards:s.missing
  const cards=s.combined?balancedDeck(shuffle(items)):s.mode==='scene'?items:shuffle(items)
  const deck=cards.slice(0,s.n===2?2:2-s.n)
@@ -174,10 +174,10 @@ function activityCards(unit=0){
    '<div class="split"><button data-path="'+unit+'" data-stage="'+m+'" aria-label="'+(n===2?'Repetir':n?'Seguir':'Jugar')+' · '+title+'">'+(n===2?'Repetir':n?'Seguir':'Jugar')+icon(n===2?'error':'arrow')+'</button>'+
    '<a href="'+href+'" class="ghost" aria-label="Configurar '+title+'">Configurar</a></div></article>'
  }
- const groups=activityGroups.map(([name,modes])=>{
+ const groups=activityGroups.map(([name,modes],i)=>{
   const list=modes.map(tile).join(''),group=steps.filter(s=>modes.includes(s.mode))
   if(!list)return ''
-  if(!unit)return section(name)+'<div class="grid exerciseTiles">'+list+'</div>'
+  if(!unit)return '<details class="card categories" '+(i===0?'open':'')+'><summary><strong>'+name+'</strong><small>'+modes.length+' tipos</small>'+icon('chev')+'</summary><div class="grid exerciseTiles">'+list+'</div></details>'
   return '<section class="missionGroup">'+section(name,'<small>'+group.filter(s=>s.n===2).length+' / '+group.length+'</small>')+'<div class="grid exerciseTiles">'+list+'</div></section>'
  }).join('')
  if(!unit)return groups
@@ -187,19 +187,18 @@ function activityCards(unit=0){
 function exerciseTopics(){
  return '<div class="grid topicGrid">'+lessons.map(l=>{
   const {stars,total,complete}=missionProgress(l.unit,P)
-  return '<a class="card topicPick" href="#ejercicios/'+l.unit+'">'+zeroPic({pic:['me','bag','yen','clock','train','meal','gift','home','heart','under','n3','fast','swim','window','camera','wash','note','piano','fuji','friends','thought','mom','turn','help','umbrella'][l.unit-1]},l.unit)+
+  return '<a class="card topicPick" href="#ejercicios/'+l.unit+'">'+zeroPic({pic:topicArt[l.unit-1]},l.unit)+
    '<span><small>Tema '+num(l.unit)+'</small><strong>'+l.title+'</strong><small>'+(complete?'✓ Tema completado':stars+' / '+total+' estrellas')+'</small></span>'+icon('chev')+'</a>'
  }).join('')+'</div>'
 }
 function exercises(raw){
  const n=Number(raw),unit=Number.isInteger(n)&&lessons[n-1]?n:0
  const topics=raw==='temas'||!!unit
- if(unit&&P.last!==unit){P.last=unit;save()}
  const tab=(label,link,on)=>'<a href="#ejercicios'+link+'" '+(on?'aria-current="page"':'')+'>'+label+'</a>'
  view.innerHTML=page('練習','Ejercicios',topics?unit?'Cada misión del tema '+num(unit)+' vale dos estrellas.':'Elige una lección para practicar solo lo que has estudiado.':'Sigue las misiones o elige una actividad y combina los temas que quieras.')+
   '<nav class="tabs activityTabs" aria-label="Ejercicios">'+tab('Tipos de ejercicios','',!topics)+tab('Ejercicios por tema','/temas',topics)+'</nav>'+
   (unit?'<div class="split topicTools">'+action('Los 25 temas','ejercicios/temas','ghost')+(unit<25?action('Tema '+num(unit+1),'ejercicios/'+(unit+1),'ghost'):'')+'</div>'+pathCard(unit,true)+activityCards(unit)+questLink(unit):
-  topics?exerciseTopics():pathCard(P.last)+activityCards()+section('Para repasar')+'<div class="row wrap">'+action('Plan del profesor','profesor','ghost')+action('Kanji pendientes','repaso','ghost')+action('Mis errores','errores','ghost')+'</div>')
+  topics?exerciseTopics():compactLinks(quickCards(),shortcut('scene','talk','Diálogos','Practica situaciones reales'),toExam())+activityCards()+shortcuts(reviewTile(),examLink(),shortcut('escritura','pen','Escritura','Dibuja kanji a mano')))
 }
 
 function ankiResult({c,mark}){
@@ -215,7 +214,7 @@ function drawAnki(){
  view.innerHTML='<div class="session stack"><div class="split"><button class="ghost" id="quit">← Salir</button><small>Tarjetas Anki · Lección '+c.unit+'</small><strong>'+(pos+1)+' / '+deck.length+'</strong></div>'+
  track(pos*100/deck.length)+'<div class="card quiz memory"><button id="flip" aria-expanded="false" aria-controls="back"><span class="micro">'+goal+'</span><strong'+(c.rev?'':' lang="ja"')+'>'+escapeHTML(front)+'</strong><span>'+escapeHTML(note||'')+'</span><span class="reveal">'+icon('cards')+' Toca para ver la respuesta</span></button>'+
  (c.rev?'<details id="pen"><summary>Dibujar antes de girar</summary><label class="field">Tu intento<input id="sketch" autocomplete="off"></label><div id="drawing"></div><button id="compareInk" class="action">Comparar con la tarjeta</button></details>':'')+
- '<div id="back" class="stack" hidden></div></div></div>'
+ '<div id="back" class="stack" hidden></div></div>'+(S.settings.quick?action('Personalizar mi mazo','kanji/0/anki','ghost'):'')+'</div>'
  $('quit').onclick=()=>route()
  if(c.rev){
   handwriting($('sketch'),false,c.answer[1])
@@ -227,7 +226,7 @@ function drawAnki(){
   $('flip').setAttribute('aria-expanded','true')
   $('flip').hidden=true
   back.hidden=false
-  back.innerHTML=cardPic(c,'mini')+'<strong lang="ja">'+escapeHTML(word)+'</strong><div class="row"><b lang="ja">'+escapeHTML(reading)+'</b>'+sound(c.audio)+'</div><h2>'+escapeHTML(meaning)+'</h2>'+
+  back.innerHTML=cardPic(c,'mini')+'<strong lang="ja">'+escapeHTML(word)+'</strong><div class="row"><b lang="ja">'+escapeHTML(reading)+'</b>'+sound(c.audio)+bookmark(c)+'</div><h2>'+escapeHTML(meaning)+'</h2>'+
    (c.context?'<div class="row">En '+escapeHTML(c.context)+sound(c.context)+'</div>':'')+
    (attempt?'<p>Escribiste <b lang="ja">'+escapeHTML(attempt)+'</b> · '+(attempt===word?'¡Coincide!':'Compara los trazos con el modelo')+'</p>':'')+
    '<div class="ratings"><button id="again">Otra vez<small>En 10 min</small></button><button class="action" id="known">La sabía<small>En '+days+(days===1?' día':' días')+'</small></button></div>'
